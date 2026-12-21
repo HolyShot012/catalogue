@@ -69,23 +69,24 @@ const validateQueryParams = (req: QueryRequest, res: Response, next: NextFunctio
 };
 
 const validateItem = (req: Request, res: Response, next: NextFunction) => {
-    const { name, description, image, category } = req.body;
+    const { name, description, image, category } = req.body ?? {};
 
-    if (!name || !description || !image) {
+    // image is optional: an uploaded file (req.file) or the existing image is used instead
+    if (!name || !description) {
         return res.status(400).json({
             result: 'error',
             errors: [{ status: 400, title: 'Validation Error', details: 'Missing required fields' }]
         });
     }
 
-    if (typeof name !== 'string' || typeof description !== 'string' || typeof image !== 'string') {
+    if (typeof name !== 'string' || typeof description !== 'string' || (image !== undefined && typeof image !== 'string')) {
         return res.status(400).json({
             result: 'error',
             errors: [{ status: 400, title: 'Validation Error', details: 'Invalid field types' }]
         });
     }
 
-    if (category !== undefined) {
+    if (category !== undefined && category !== '') {
         if (typeof category !== 'string' && !Array.isArray(category)) {
             return res.status(400).json({
                 result: 'error',
@@ -112,7 +113,7 @@ const validateItem = (req: Request, res: Response, next: NextFunction) => {
 };
 
 const validateId = (req: Request, res: Response, next: NextFunction) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id) || !Number.isInteger(id) || id <= 0) {
         return res.status(400).json({
             result: 'error',

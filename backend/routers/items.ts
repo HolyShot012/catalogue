@@ -1,172 +1,78 @@
+import express, { Request, Response, NextFunction } from 'express';
 import { validateItem, validateQueryParams } from '../middleware';
-import { createItem, deleteItemById, QueryParams, updateItem } from '../model/model';
-import { getItems } from '../model/model';
-import { Request, Response, NextFunction } from 'express';
+import { createItem, deleteItemById, getItems, Item, QueryParams, updateItem } from '../model/model';
 import upload from '../upload';
-const express = require('express');
-var router = express.Router();
+
+const router = express.Router();
+
+// Images are returned as paths relative to the server (/upload/<file>), so the
+// same response works from the admin page, the Vite dev proxy and production.
+const withImageUrl = (item: Item) => ({ ...item, image: `/upload/${item.image}` });
+
+const sendError = (res: Response, status: number, title: string, details: string) =>
+    res.status(status).json({ result: 'error', errors: [{ status, title, details }] });
+
+const parseId = (req: Request): number | null => {
+    const id = Number(req.params.id);
+    return Number.isInteger(id) && id > 0 ? id : null;
+};
+
+// Run multer only for multipart requests, and turn its errors into a 400.
+const optionalUpload = (req: Request, res: Response, next: NextFunction) => {
+    if (!req.headers['content-type']?.startsWith('multipart/form-data')) return next();
+    upload.single('imageFile')(req, res, (err: unknown) => {
+        if (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            return sendError(res, 400, 'Bad Request', 'Error processing file upload: ' + message);
+        }
+        next();
+    });
+};
 
 router.get('/', validateQueryParams, (req: Request & { queryParams?: QueryParams }, res: Response) => {
-    const params = req.queryParams!;
-    const result = getItems(params);
-    if (!result || result.data.length === 0) {
-        return res.status(404).json({
-            result: 'error',
-            errors: [{ status: 404, title: 'Not Found', details: 'No items found' }]
-        });
-    }
-    const itemsWithUrls = result.data.map(item => ({
-        ...item,
-        image: `http://localhost:3000/upload/${item.image}`
-    }));
-    res.json({
-        result: 'ok',
-        data: itemsWithUrls,
-        total: result.total,
-        offset: result.offset,
-        limit: result.limit
-    });
+    const result = getItems(req.queryParams!);
+    // An empty page is a valid answer (e.g. a category with no items), not a 404.
+    res.json({ ...result, data: result.data.map(withImageUrl) });
 });
 
 router.get('/:id', (req: Request, res: Response) => {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Bad Request', details: 'Invalid ID' }]
-        });
-    }
-    const item = getItems({ limit: 1, filter: [{ field: 'id', value: id }] });
-    if (item.data.length === 0) {
-        return res.status(404).json({
-            result: 'error',
-            errors: [{ status: 404, title: 'Not Found', details: 'Item not found' }]
-        });
-    }
-    const itemWithUrl = {
-        ...item.data[0],
-        image: `http://localhost:3000/upload/${item.data[0].image}`
-    };
-    res.json({
-        result: 'ok',
-        message: 'Item found successfully',
-        item: itemWithUrl
-    });
+    const id = parseId(req);
+    if (id === null) return sendError(res, 400, 'Bad Request', 'Invalid ID');
+
+    const item = getItems({ limit: 1, filter: [{ field: 'id', value: id }] }).data[0];
+    if (!item) return sendError(res, 404, 'Not Found', 'Item not found');
+
+    res.json({ result: 'ok', message: 'Item found successfully', item: withImageUrl(item) });
 });
 
-// Middleware to conditionally apply multer for PUT requests
-const conditionalUpload = (req: Request, res: Response, next: NextFunction) => {
-    if (req.headers['content-type']?.startsWith('multipart/form-data')) {
-        upload.single('imageFile')(req, res, (err) => {
-            if (err) {
-                return res.status(400).json({
-                    result: 'error',
-                    errors: [{ status: 400, title: 'Bad Request', details: 'Error processing file upload: ' + err.message }]
-                });
-            }
-            next();
-        });
-    } else {
-        next();
-    }
-};
-
-router.post('/', upload.single('imageFile'), validateItem, (req: Request, res: Response) => {
-    console.log('Finished validation');
+router.post('/', optionalUpload, validateItem, (req: Request, res: Response) => {
     const { name, description, category, image } = req.body;
-    const imageFile = req.file;
-
-    if (!name || !description || !image) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Validation Error', details: 'Missing required fields' }]
-        });
-    }
-
-    const newImage = imageFile
-        ? `/upload/${imageFile.originalname}`
-        : image.startsWith('http://localhost:3000/upload/') ? image.replace('http://localhost:3000/upload/', '') : image;
+    // Use the name multer actually saved the file under.
+    const newImage = req.file ? req.file.filename : image;
 
     const newItem = createItem(name, description, category, newImage);
-    if (!newItem) {
-        return res.status(500).json({
-            result: 'error',
-            errors: [{ status: 500, title: 'Server Error', details: 'Failed to create item' }]
-        });
-    }
-
-    res.status(201).json({
-        result: 'ok',
-        message: 'Item added successfully',
-        newItem: {
-            ...newItem,
-            image: `http://localhost:3000/upload/${newItem.image}`
-        }
-    });
+    res.status(201).json({ result: 'ok', message: 'Item added successfully', newItem: withImageUrl(newItem) });
 });
 
-router.put('/:id', conditionalUpload, validateItem, (req: Request, res: Response) => {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Bad Request', details: 'Invalid ID' }]
-        });
-    }
+router.put('/:id', optionalUpload, validateItem, (req: Request, res: Response) => {
+    const id = parseId(req);
+    if (id === null) return sendError(res, 400, 'Bad Request', 'Invalid ID');
 
     const { name, description, category, image } = req.body;
-    const imageFile = req.file;
-
-    if (!name || !description || !image) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Validation Error', details: 'Missing required fields' }]
-        });
-    }
-
-    const newImage = imageFile
-        ? `/upload/${imageFile.originalname}`
-        : image.startsWith('http://localhost:3000/upload/') ? image.replace('http://localhost:3000/upload/', '') : image;
+    const newImage = req.file ? req.file.filename : image;
 
     const updatedItem = updateItem(id, { name, description, category, image: newImage });
-    if (!updatedItem) {
-        return res.status(404).json({
-            result: 'error',
-            errors: [{ status: 404, title: 'Not Found', details: 'Item not found' }]
-        });
-    }
+    if (!updatedItem) return sendError(res, 404, 'Not Found', 'Item not found');
 
-    res.json({
-        result: 'ok',
-        message: 'Item updated successfully',
-        updatedItem: {
-            ...updatedItem,
-            image: `http://localhost:3000/upload/${updatedItem.image}`
-        }
-    });
+    res.json({ result: 'ok', message: 'Item updated successfully', updatedItem: withImageUrl(updatedItem) });
 });
 
 router.delete('/:id', (req: Request, res: Response) => {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Bad Request', details: 'Invalid ID' }]
-        });
-    }
+    const id = parseId(req);
+    if (id === null) return sendError(res, 400, 'Bad Request', 'Invalid ID');
 
-    const deleted = deleteItemById(id);
-    if (!deleted) {
-        return res.status(404).json({
-            result: 'error',
-            errors: [{ status: 404, title: 'Not Found', details: 'Item not found' }]
-        });
-    }
-
-    res.json({
-        result: 'ok',
-        message: 'Item deleted successfully'
-    });
+    if (!deleteItemById(id)) return sendError(res, 404, 'Not Found', 'Item not found');
+    res.json({ result: 'ok', message: 'Item deleted successfully' });
 });
 
 export default router;

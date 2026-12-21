@@ -81,10 +81,54 @@
             </table>
             <p id="no-items" class="text-center p-4 hidden">No items available</p>
         </div>
+
+        <!-- Contact Messages -->
+        <div class="bg-white rounded shadow overflow-x-auto mt-6">
+            <h2 class="text-2xl font-bold p-4">Tin nhắn liên hệ</h2>
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-gray-200">
+                        <th class="p-2 text-left">Thời gian</th>
+                        <th class="p-2 text-left">Họ tên</th>
+                        <th class="p-2 text-left">Email</th>
+                        <th class="p-2 text-left">SĐT</th>
+                        <th class="p-2 text-left">Lời nhắn</th>
+                    </tr>
+                </thead>
+                <tbody id="messages-body"></tbody>
+            </table>
+            <p id="no-messages" class="text-center p-4 hidden">Chưa có tin nhắn</p>
+        </div>
     </div>
 
     <script>
-        const API_URL = 'http://localhost:3000/api/items';
+        const API_URL = '/api/items';
+        const CATEGORIES = ['Piston', 'Rings', 'Valves'];
+
+        // Escape text before putting it into HTML
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // Fetch and display contact messages
+        function fetchMessages() {
+            fetch('/api/contact')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('messages-body');
+                    const messages = data.data || [];
+                    tbody.innerHTML = messages.map(m => `
+                        <tr class="border-t align-top">
+                            <td class="p-2 whitespace-nowrap">${esc(new Date(m.createdAt).toLocaleString('vi-VN'))}</td>
+                            <td class="p-2">${esc(m.name)}</td>
+                            <td class="p-2">${esc(m.email)}</td>
+                            <td class="p-2">${esc(m.phone)}</td>
+                            <td class="p-2 whitespace-pre-wrap">${esc(m.message)}</td>
+                        </tr>`).join('');
+                    document.getElementById('no-messages').classList.toggle('hidden', messages.length > 0);
+                })
+                .catch(() => showError('Failed to fetch messages'));
+        }
 
         // Show error
         function showError(message) {
@@ -100,7 +144,7 @@
             document.getElementById('items-table').classList.add('hidden');
             document.getElementById('no-items').classList.add('hidden');
 
-            fetch(API_URL)
+            fetch(`${API_URL}?limit=100`)
                 .then(res => res.json())
                 .then(data => {
                     document.getElementById('loading').style.display = 'none';
@@ -116,17 +160,18 @@
                         document.getElementById('no-items').classList.remove('hidden');
                     } else {
                         document.getElementById('items-table').classList.remove('hidden');
+                        itemsById = {};
                         items.forEach(item => {
+                            itemsById[item.id] = item;
                             const tr = document.createElement('tr');
                             tr.className = 'border-t';
                             tr.innerHTML = `
                                 <td class="p-2">${item.id}</td>
-                                <td class="p-2" id="name-${item.id}">${item.name}</td>
-                                <td class="p-2" id="desc-${item.id}">${item.description}</td>
-                                <td class="p-2">${item.category || 'N/A'}</td>
+                                <td class="p-2" id="name-${item.id}">${esc(item.name)}</td>
+                                <td class="p-2" id="desc-${item.id}">${esc(item.description)}</td>
+                                <td class="p-2" id="cat-${item.id}">${esc(item.category || 'N/A')}</td>
                                 <td class="p-2">
-                                    <img src="${item.image}" alt="${item.name}" class="h-16 w-16 object-cover rounded"
-                                         onerror="this.src='https://via.placeholder.com/64'">
+                                    <img src="${esc(item.image)}" alt="${esc(item.name)}" class="h-16 w-16 object-cover rounded bg-gray-200">
                                 </td>
                                 <td class="p-2 flex space-x-2">
                                     <button onclick="startEditing(${item.id})" class="bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600">Chỉnh</button>
@@ -186,23 +231,22 @@
         });
 
         // Start editing
+        let itemsById = {};
+
         function startEditing(id) {
+            const item = itemsById[id];
             const nameCell = document.getElementById(`name-${id}`);
             const descCell = document.getElementById(`desc-${id}`);
-            const catCell = nameCell.parentElement.querySelector('td:nth-child(4)');
-            const name = nameCell.textContent;
-            const description = descCell.textContent;
-            const category = catCell.textContent;
+            const catCell = document.getElementById(`cat-${id}`);
 
-            nameCell.innerHTML = `<input id="edit-name-${id}" value="${name}" class="w-full p-1 border rounded">`;
-            descCell.innerHTML = `<textarea id="edit-desc-${id}" class="w-full p-1 border rounded">${description}</textarea>`;
+            nameCell.innerHTML = `<input id="edit-name-${id}" value="${esc(item.name)}" class="w-full p-1 border rounded">`;
+            descCell.innerHTML = `<textarea id="edit-desc-${id}" class="w-full p-1 border rounded">${esc(item.description)}</textarea>`;
             catCell.innerHTML = `
                 <select id="edit-category-${id}" class="w-full p-1 border rounded">
                     <option value="">Chọn danh mục</option>
-                    <option value="Piston" ${category === 'Piston' ? 'selected' : ''}>Piston</option>
-                    <option value="Rings" ${category === 'Rings' ? 'selected' : ''}>Rings</option>
-                    <option value="Valves" ${category === 'Valves' ? 'selected' : ''}>Valves</option>
+                    ${CATEGORIES.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
+                <p class="text-xs text-gray-500 mt-1">Đổi hình: chọn file ở form "Thêm sản phẩm" trước khi bấm Save</p>
             `;
 
             const actionCell = nameCell.parentElement.querySelector('td:last-child');
@@ -230,8 +274,6 @@
                 const image = imageName ? `${imageName}.${extension}` : imageFile.name;
                 formData.append('image', image);
                 formData.append('imageFile', imageFile);
-            } else if (imageName) {
-                formData.append('image', imageName);
             }
 
             fetch(`${API_URL}/${id}`, {
@@ -249,6 +291,7 @@
                         showError('Failed to update item: Invalid response');
                         return;
                     }
+                    document.getElementById('add-form').reset();
                     fetchItems();
                 })
                 .catch(() => showError('Failed to update item'));
@@ -269,6 +312,7 @@
 
         // Initial fetch
         fetchItems();
+        fetchMessages();
     </script>
 </body>
 

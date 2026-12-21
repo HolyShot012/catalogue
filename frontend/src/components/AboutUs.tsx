@@ -4,10 +4,10 @@ import picture from '../assets/temp.png'; // Adjust the path as necessary
 
 
 const results = [
-    { span: "50", text: "năm hình thành và phát triển" },
-    { span: "21", text: "types of products" },
-    { span: "3", text: "labels" },
-    { span: "300", text: "locations sold" }
+    { span: "50", text: "năm phát triển" },
+    { span: "21", text: "số loại sản phẩm" },
+    { span: "3", text: "các hãng của mặt hàng" },
+    { span: "300", text: "số lượng khách hàng tin dùng" }
 ]
 const AboutUS: React.FC = () => {
 
@@ -23,13 +23,13 @@ const AboutUS: React.FC = () => {
 export default AboutUS
 
 const AboutUsComponent1: React.FC = () => {
-    const list = ["Chất lượng", "Độ bền", "Tin cậy", "Phù hợp"]
+    const list = ["Đa dạng", "Bền bỉ", "An tâm", "Giá tốt"]
     return (
         <>
             <section className="flex gap-5 justify-center  p-10 flex-wrap">
                 <div className=" md:w-[30rem] w-full ">
                     <h1 className="font-bold text-[2.4rem]">Câu chuyện của chúng tôi</h1>
-                    <p className="py-5 leading-relaxed text-[20px] text-[#666666]">Công Ty Sản Xuất Thương Mại Đại Lộc Phát, hay còn được nhiều khách hàng quen gọi là Phụ Tùng Ô Tô Đại Lộc Phát, khởi nguồn từ một xưởng sản xuất nhỏ. Qua hơn 31 năm không ngừng nỗ lực và phát triển, chúng tôi đã vươn mình trở thành đơn vị vừa sản xuất vừa thương mại phụ tùng ô tô uy tín, chuyên phục vụ cho các dòng xe tải đến từ Trung Quốc, Nhật Bản, Hàn Quốc và nhiều thương hiệu khác. Mặc dù mới chính thức đăng ký kinh doanh gần đây, nhưng với bề dày kinh nghiệm thực tiễn, Đại Lộc Phát tự hào tiếp tục sứ mệnh đồng hành cùng khách hàng trên mọi chặng đường.</p>
+                    <p className="py-5 leading-relaxed text-[20px] text-[#666666]">Công Ty Sản Xuất Thương Mại Đại Lộc Phát, hay còn được nhiều khách hàng quen gọi là Phụ Tùng Ô Tô Đại Lộc Phát, khởi nguồn từ một xưởng sản xuất nhỏ. Qua hơn 31 năm không ngừng nỗ lực và phát triển, chúng tôi đã vươn mình trở thành đơn vị vừa sản xuất vừa thương mại phụ tùng ô tô uy tín, chuyên phục vụ cho các dòng xe tải đến từ Trung Quốc, Nhật Bản, Hàn Quốc và nhiều thương hiệu khác. Với bề dày kinh nghiệm thực tiễn, Đại Lộc Phát tự hào tiếp tục sứ mệnh đồng hành cùng khách hàng trên mọi chặng đường.</p>
                     <ul className="flex gap-4 justify-between items-center flex-wrap">
                         {list.map((item, index) => (
                             <AboutUsComponent1Item key={index} span={item} />
@@ -77,7 +77,7 @@ interface AboutUsComponent2ItemProps {
 const AboutUsComponent2: React.FC = () => {
     return (
         <section className="min-h-screen h-full">
-            <div className="relative w-full h-[40vh] md:h-[60vh] bg-black/50 bg-[url('/path-to-your-image.jpg')] bg-cover bg-center bg-blend-overlay">
+            <div className="relative w-full h-[40vh] md:h-[60vh] bg-black/50 bg-cover bg-center bg-blend-overlay" style={{ backgroundImage: `url(${picture})` }}>
                 <h1 className='absolute left-1/2 top-1/2 md:top-1/3 text-center transform -translate-x-1/2 -translate-y-1/2 text-white text-3xl sm:text-5xl   font-bold uppercase'>
                     Thành tích</h1>
             </div>
@@ -85,8 +85,8 @@ const AboutUsComponent2: React.FC = () => {
                 <div className=" md:absolute left-1/2 md:-translate-x-1/2 top-[-20vh] bg-white w-full max-w-9/10 mx-auto">
                     <div className="flex flex-col md:flex-row md:items-center  justify-center h-50vh  gap-8 p-4 sm:p-10">
                         <div className="md:max-w-[450px] w-full   h-full flex flex-col justify-between ">
-                            <h1 className="text-5xl font-bold">Kết quả</h1>
-                            <p className="py-5 text-[20px] leading-relaxed text-[#666666]">Phụ tùng xe của Đại Lộc Phát đã và đang khẳng định vị thế trên thị trường nhờ vào chất lượng vượt trội và độ tin cậy cao. Với hàng nghìn sản phẩm được cung cấp mỗi năm, chúng tôi tự hào góp phần nâng cao hiệu suất và độ bền cho hàng loạt phương tiện trên toàn quốc.</p>
+                            <h1 className="text-5xl font-bold">Thành tích</h1>
+                            <p className="py-5 text-[20px] leading-relaxed text-[#666666]">Phụ tùng xe của Đại Lộc Phát đã và đang khẳng định vị thế trên thị trường nhờ vào chất lượng vượt trội và độ tin cậy cao. Với hàng nghìn sản phẩm được cung cấp mỗi năm, chúng tôi tự hào là đơn vị cung cấp cho nhiều khách hàng ở khắp cả nước.</p>
                             
                         </div>
                         <div className=" grid grid-cols-2 gap-6">

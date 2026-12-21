@@ -3,13 +3,7 @@ import { Link } from "react-router-dom";
 import picture from "../assets/temp.png";
 import axios from "axios";
 import { FaStar } from "react-icons/fa";
-
-interface Item {
-  id: number;
-  name: string;
-  description: string;
-  image: string;
-}
+import { apiUrl, imageUrl, Item } from "../config";
 
 interface Review {
   customerName: string;
@@ -68,9 +62,8 @@ const Home: React.FC = () => {
 
   useEffect(() => {
     axios
-      .get('http://localhost:3000/api/items?limit=6')
+      .get(apiUrl("/api/items?limit=6"))
       .then((res) => {
-        console.log('API Response:', res.data);
         setProducts(res.data.data);
         setLoading(false);
       })
@@ -89,9 +82,9 @@ const Home: React.FC = () => {
           <h1 className="uppercase text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
             Đại Lộc Phát
           </h1>
-          <p className="text-center sm:text-lg md:text-xl max-w-2xl mx-auto">
+          {/* <p className="text-center sm:text-lg md:text-xl max-w-2xl mx-auto">
             Giá tận gốc, Sản phẩm chất lượng, Sản xuất theo nhu cầu
-          </p>
+          </p> */}
         </div>
       </section>
 
@@ -105,7 +98,7 @@ const Home: React.FC = () => {
                 src={picture}
                 alt="Company Introduction"
                 className="w-full h-64 sm:h-80 lg:h-96 object-cover rounded-lg shadow-md"
-                onError={(e) => (e.currentTarget.src = "/fallback-image.jpg")}
+                onError={(e) => (e.currentTarget.src = picture)}
               />
             </div>
             {/* Text */}
@@ -113,38 +106,23 @@ const Home: React.FC = () => {
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">
                 Về chúng tôi
               </h2>
+              <h3 className="text-base sm:text-lg font-semibold text-gray-700 mb-4">
+                Giá tận gốc • Sản phẩm chất lượng • Sản xuất theo nhu cầu
+              </h3>
               <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                Đại Lộc Phát chuyên cung cấp đa dạng hơn 1000 mặt hàng phụ tùng ô tô 
-                như bơm nhớt, bơm nước, xi lanh, piston, séc măng, trục cam, trục cơ,
-                 miểng dên, ron bộ, nắp sinh hàn, ruột sinh hàn, valve và git... Chúng 
-                 tôi cam kết mang đến sản phẩm chất lượng cao, một số sản phẩm được bảo 
-                 hành lên đến 2 năm. Với phương châm "Lấy hàng tận gốc – Giá cả hợp lý 
-                 – Chất lượng đảm bảo", chúng tôi luôn nỗ lực đem đến cho khách hàng sự
-                  an tâm tuyệt đối trong từng sản phẩm.
+              Với hơn 1.000 mặt hàng phụ tùng xe tải đa dạng như xi lanh, piston, séc măng, miểng dên, ron bộ,
+              nắp sinh hàn, ruột sinh hàn, valve, git… Đại Lộc Phát tự hào là điểm đến uy tín cho mọi nhu cầu
+              bảo dưỡng và sửa chữa của quý khách. Với phương châm “Lấy hàng tận gốc - Giá cả hợp lý 
+              Chất lượng đảm bảo”, chúng tôi cam kết cung cấp sản phẩm giá tốt, chất lượng cao, trong đó
+              nhiều mặt hàng được bảo hành lên đến 2 năm, giúp khách hàng hoàn toàn yên tâm khi lựa
+              chọn.
+
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Customer Reviews Section */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gray-100">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8 text-center">
-            Đánh giá khách hàng
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {reviews.map((review, index) => (
-              <CustomerReview
-                key={index}
-                customerName={review.customerName}
-                rating={review.rating}
-                reviewText={review.reviewText}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Featured Items Section */}
       <section className="py-12 px-4 sm:px-6 lg:px-8">
@@ -163,21 +141,18 @@ const Home: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {products.map((item) => (
-                <div
-                  key={item.name}
-                  className="bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:scale-105 relative group"
+                <Link
+                  key={item.id}
+                  to={`/chi-tiet/${item.id}`}
+                  state={{ product: item }}
+                  className="bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:scale-105 relative group block"
                 >
                   <img
-                    src={item.image}
+                    src={imageUrl(item.image)}
                     alt={item.name}
-                    className="w-full h-48 sm:h-56 object-cover"
-                    onError={(e) => (e.currentTarget.src = "/fallback-image.jpg")}
+                    className="w-full h-48 sm:h-56 object-cover bg-gray-200"
+                    onError={(e) => (e.currentTarget.src = picture)}
                   />
-                  <div className="absolute inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center opacity-0 group-hover:blur-xs cursor-pointer transition-opacity duration-300">
-                    <p className="text-white text-center text-sm p-4">
-                      {item.description}
-                    </p>
-                  </div>
                   <div className="p-4">
                     <h3 className="text-lg font-semibold text-gray-900">
                       {item.name}
@@ -186,10 +161,29 @@ const Home: React.FC = () => {
                       {item.description}
                     </p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+         {/* Customer Reviews Section */}
+         <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gray-100">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8 text-center">
+            Đánh giá khách hàng
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {reviews.map((review, index) => (
+              <CustomerReview
+                key={index}
+                customerName={review.customerName}
+                rating={review.rating}
+                reviewText={review.reviewText}
+              />
+            ))}
+          </div>
         </div>
       </section>
 

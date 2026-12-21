@@ -55,6 +55,9 @@ const getItems = (params: QueryParams): ItemResponse => {
         );
     }
 
+    // Total after filtering, so pagination matches what the client can page through
+    const total = result.length;
+
     if (params.sort) {
         const { field, order } = params.sort;
         result.sort((a, b) => {
@@ -82,22 +85,27 @@ const getItems = (params: QueryParams): ItemResponse => {
     return {
         result: 'ok',
         data: result,
-        total: mockData.length,
+        total,
         offset: offset,
         limit: limit
     };
 };
 
-const baseUrl = 'http://localhost:3000/upload/';
+const DEFAULT_IMAGE = 'temp.png';
 
-const createItem = (name: string, description: string, category: string | undefined, image: string): Item => {
-    const cleanImage = image.startsWith(baseUrl) ? image.replace(baseUrl, '') : image;
+// Items store only the file name; strip any URL or /upload/ prefix a client sent back.
+const toFileName = (image: string): string => {
+    const name = image.split('/').pop() || '';
+    return name.split('?')[0];
+};
+
+const createItem = (name: string, description: string, category: string | undefined, image?: string): Item => {
     const newItem: Item = {
         id: nextId++,
         name,
         description,
         category: category || undefined,
-        image: cleanImage
+        image: (image && toFileName(image)) || DEFAULT_IMAGE
     };
     mockData.push(newItem);
     return newItem;
@@ -112,7 +120,7 @@ const updateItem = (
         return null;
     }
 
-    const cleanImage = image && image.startsWith(baseUrl) ? image.replace(baseUrl, '') : image;
+    const cleanImage = image ? toFileName(image) : undefined;
     mockData[index] = {
         id,
         name,

@@ -1,12 +1,18 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { CONTACT } from "../config";
+
+interface FooterLink {
+  title: string;
+  url: string;
+}
 
 interface FooterProps {
   title: string;
-  links: { title: string; url: string }[];
+  links: FooterLink[];
 }
 
-const footerList = [
+const footerList: FooterProps[] = [
   {
     title: "Công ty",
     links: [
@@ -25,68 +31,66 @@ const footerList = [
   {
     title: "Hỗ trợ",
     links: [
-      { title: "Chính sách bán hàng", url: "/csbh" },
+      { title: "Chính sách bảo hành", url: "/csbh" },
       { title: "Hỗ trợ khách hàng", url: "/lien-he" },
     ],
   },
   {
     title: "Kết nối",
     links: [
-      { title: "Facebook", url: "https://facebook.com" },
-      { title: "Zalo", url: "https://zalo.me" },
-      { title: "SĐT: +9999999999", url: "tel:+9999999999" },
+      { title: "Facebook", url: CONTACT.facebook },
+      { title: "Zalo", url: CONTACT.zalo },
+      ...(CONTACT.wechat ? [{ title: "WeChat", url: CONTACT.wechat }] : []),
     ],
   },
   {
     title: "Thông tin liên hệ",
     links: [
-      { title: "Email: seele@gmail.com", url: "mailto:seele@gmail.com" },
-      { title: "SĐT: +0903 902 070", url: "tel:+0903902070" },
-      { title: "+0918 727 816", url: "tel:+0918727816" },
-      { title: "Address: 149 Bùi Thanh Kiết, Tân Túc, Bình Chánh", url: "https://www.google.co.in/maps/place/149+B%C3%B9i+Thanh+Khi%E1%BA%BFt,+TT.+T%C3%A2n+T%C3%BAc,+B%C3%ACnh+Ch%C3%A1nh,+H%E1%BB%93+Ch%C3%AD+Minh,+Vietnam/@10.6851609,106.5757972,18.69z/data=!4m6!3m5!1s0x317532f49dcbfd31:0x1dedf750f21656b5!8m2!3d10.6852757!4d106.5762474!16s%2Fg%2F11l6fdn6gf?entry=ttu&g_ep=EgoyMDI1MDQzMC4xIKXMDSoASAFQAw%3D%3D" },
+      { title: `Email: ${CONTACT.email}`, url: `mailto:${CONTACT.email}` },
+      { title: `SĐT: ${CONTACT.phone}`, url: CONTACT.phoneHref },
+      { title: `SĐT: ${CONTACT.phone2}`, url: CONTACT.phone2Href },
+      { title: `Địa chỉ: ${CONTACT.address}`, url: CONTACT.mapsUrl },
     ],
   },
 ];
 
-const FooterComponent: React.FC<FooterProps> = ({ title, links }) => {
-  const handleLinkClick = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
-  };
+const linkClass = "text-white hover:text-blue-400 hover:underline text-base";
 
-  const shouldScrollToTop = !["Kết nối", "Thông tin liên hệ"].includes(title);
-
+// Internal pages use the router; web, mail and phone links use a plain <a>.
+const FooterLink: React.FC<FooterLink> = ({ title, url }) => {
+  if (url.startsWith("/")) {
+    return (
+      <Link to={url} className={linkClass} onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+        {title}
+      </Link>
+    );
+  }
+  const isWeb = url.startsWith("http");
   return (
-    <div className="flex-1 min-w-[200px] mb-6">
-      <h1 className="text-xl font-bold text-white mb-4">{title}</h1>
-      <ul className="space-y-2">
-        {links.map((link, index) => (
-          <li key={index}>
-            <Link
-              to={link.url}
-              className="text-white hover:text-blue-600 hover:underline text-base"
-              onClick={shouldScrollToTop ? handleLinkClick : undefined}
-            >
-              {title === "Thông tin liên hệ" && link.title === "+0918 727 816" ? (
-                <span className="pl-[2.3rem]">{link.title}</span>
-              ) : (
-                link.title
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <a href={url} className={linkClass} {...(isWeb ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      {title}
+    </a>
   );
 };
+
+const FooterComponent: React.FC<FooterProps> = ({ title, links }) => (
+  <div className="flex-1 min-w-[200px] mb-6">
+    <h2 className="text-xl font-bold text-white mb-4">{title}</h2>
+    <ul className="space-y-2">
+      {links.map((link) => (
+        <li key={link.url + link.title}>
+          <FooterLink {...link} />
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 const Footer: React.FC = () => {
   return (
     <footer className="p-8 bg-gray-800 text-white flex flex-wrap justify-around gap-6 z-20">
-      {footerList.map((item, index) => (
-        <FooterComponent key={index} title={item.title} links={item.links} />
+      {footerList.map((item) => (
+        <FooterComponent key={item.title} title={item.title} links={item.links} />
       ))}
     </footer>
   );
