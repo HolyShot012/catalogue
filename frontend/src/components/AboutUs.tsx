@@ -1,14 +1,17 @@
 import React from 'react';
 import { FaCircleCheck } from 'react-icons/fa6';
-import picture from '../assets/temp.webp';
+import banner from '../assets/parts-banner.webp';
+import showcase from '../assets/parts-showcase.webp';
+import cylinderPhoto from '../assets/product-xi-lanh-inox.webp';
+import pistonPhoto from '../assets/product-piston.webp';
 import Seo from './Seo';
 
 
 const results = [
     { span: "31", text: "năm kinh nghiệm" },
-    { span: "1000", text: "mặt hàng phụ tùng" },
-    { span: "3", text: "các hãng của mặt hàng" },
-    { span: "300", text: "số lượng khách hàng tin dùng" }
+    { span: "1000+", text: "mặt hàng phụ tùng" },
+    { span: "3+", text: "xuất xứ xe: Trung, Nhật, Hàn" },
+    { span: "2", text: "năm bảo hành xi lanh inox" }
 ]
 const AboutUS: React.FC = () => {
 
@@ -44,18 +47,18 @@ const AboutUsComponent1: React.FC = () => {
                 </div>
                 <div className="flex justify-center items-center gap-4 sm:gap-8 flex-wrap">
                     <img
-                        src={picture}
-                        alt="Xưởng sản xuất phụ tùng ô tô Đại Lộc Phát"
+                        src={cylinderPhoto}
+                        alt="Xi lanh kết hợp inox SUS304 của Đại Lộc Phát"
                         loading="lazy"
                         decoding="async"
-                        className="w-[12rem] sm:w-[14rem] aspect-[3/4] object-cover rounded-md"
+                        className="w-[12rem] sm:w-[14rem] aspect-[3/4] object-contain bg-slate-100 p-4 rounded-md"
                     />
                     <img
-                        src={picture}
-                        alt="Phụ tùng động cơ xe tải Đại Lộc Phát"
+                        src={pistonPhoto}
+                        alt="Piston xe tải Đại Lộc Phát"
                         loading="lazy"
                         decoding="async"
-                        className="w-[12rem] sm:w-[14rem] aspect-[3/4] object-cover rounded-md"
+                        className="w-[12rem] sm:w-[14rem] aspect-[3/4] object-contain bg-slate-100 p-4 rounded-md"
                     />
                 </div>
 
@@ -86,7 +89,7 @@ interface AboutUsComponent2ItemProps {
 const AboutUsComponent2: React.FC = () => {
     return (
         <section className="min-h-screen h-full">
-            <div className="relative w-full h-[40vh] md:h-[60vh] bg-black/50 bg-cover bg-center bg-blend-overlay" style={{ backgroundImage: `url(${picture})` }}>
+            <div className="relative w-full h-[40vh] md:h-[60vh] bg-black/50 bg-cover bg-center bg-blend-overlay" style={{ backgroundImage: `url(${banner})` }}>
                 <p className='absolute left-1/2 top-1/2 md:top-1/3 text-center transform -translate-x-1/2 -translate-y-1/2 text-white text-3xl sm:text-5xl   font-bold uppercase'>
                     Thành tích</p>
             </div>
@@ -95,7 +98,7 @@ const AboutUsComponent2: React.FC = () => {
                     <div className="flex flex-col md:flex-row md:items-center  justify-center h-50vh  gap-8 p-4 sm:p-10">
                         <div className="md:max-w-[450px] w-full   h-full flex flex-col justify-between ">
                             <h2 className="text-5xl font-bold">Thành tích</h2>
-                            <p className="py-5 text-[20px] leading-relaxed text-[#666666]">Phụ tùng xe của Đại Lộc Phát đã và đang khẳng định vị thế trên thị trường nhờ vào chất lượng vượt trội và độ tin cậy cao. Với hàng nghìn sản phẩm được cung cấp mỗi năm, chúng tôi tự hào là đơn vị cung cấp cho nhiều khách hàng ở khắp cả nước.</p>
+                            <p className="py-5 text-[20px] leading-relaxed text-[#666666]">Phụ tùng xe của Đại Lộc Phát đã và đang khẳng định vị thế trên thị trường nhờ vào chất lượng vượt trội và độ tin cậy cao. Với hơn 1000 mặt hàng, giá tận gốc và giao hàng toàn quốc, chúng tôi tự hào phục vụ thợ máy, garage và cửa hàng phụ tùng từ Bắc vào Nam.</p>
                             
                         </div>
                         <div className=" grid grid-cols-2 gap-6">
@@ -113,7 +116,7 @@ const AboutUsComponent2: React.FC = () => {
 const AboutsComponent2Item: React.FC<AboutUsComponent2ItemProps> = ({ span, text }) => {
     return (
         <div className="min-w-fit p-2  bg-gray-50 rounded-lg min-w-[150px] text-center">
-            <span className="text-[2rem]  md:text-[3rem] font-bold text-blue-600 block mx-auto">{span}+</span>
+            <span className="text-[2rem]  md:text-[3rem] font-bold text-blue-600 block mx-auto">{span}</span>
             <p className="text-gray-600 capitalize">{text}</p>
         </div>
     )
@@ -123,7 +126,7 @@ const AboutUsComponent3: React.FC = () => {
     return (
         <section className="flex flex-col md:flex-row gap-[40px]  justify-center p-4 md:p-10">
             <div className="w-full md:flex-1 h-[250px] md:h-[500px]">
-                <img src={picture} alt="Định hướng phát triển của Đại Lộc Phát" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                <img src={showcase} alt="Xi lanh, piston, séc măng và ron bộ của Đại Lộc Phát" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             </div>
             <div className="w-full md:flex-1 mt-4 md:mt-0">
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">Định hướng phát triển</h2>

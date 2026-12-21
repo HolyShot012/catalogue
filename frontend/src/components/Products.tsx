@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import { apiUrl, imageUrl, productPath, categoryLabel, ALL_CATEGORIES, Item } from '../config';
-import fallbackImage from '../assets/temp.webp';
+import fallbackImage from '../assets/no-photo.webp';
 import Seo from './Seo';
 
 const Products: React.FC = () => {

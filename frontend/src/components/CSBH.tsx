@@ -1,24 +1,40 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { CONTACT } from '../config';
 import Seo from "./Seo";
 
-const CSBH: React.FC = () => {
-  // State to track which section is expanded
-  const [expandedSections, setExpandedSections] = useState<{
-    [key: string]: boolean;
-  }>({
-    privacy: false,
-    terms: false,
-    returns: false,
-  });
+// Policy text comes from the company's documents ("Thông tin các sản phẩm",
+// "Giới thiệu công ty"). Only what those documents state is written here.
+const POLICY_SECTIONS: { title: string; body: string[] }[] = [
+  {
+    title: "Thời hạn bảo hành",
+    body: [
+      "Xi lanh kết hợp inox SUS304 (Dongfeng 375, NT855, KTA19): bảo hành chống thủng lưng 2 năm. Nếu sản phẩm bị lỗi hoặc thủng lưng trong 2 năm sử dụng, Đại Lộc Phát sẽ bảo hành cho khách.",
+      "Bộ hơi SLK: bảo hành chính hãng 6 tháng.",
+      "Các mặt hàng khác (xi lanh, piston, séc măng, trục cam, trục cơ, miểng, ron bộ, nắp và ruột sinh hàn, valve và git, bơm nhớt, bơm nước): vui lòng liên hệ để biết thời hạn bảo hành của từng dòng sản phẩm.",
+    ],
+  },
+  {
+    title: "Kiểm tra bảo hành bằng mã QR",
+    body: [
+      "Xi lanh kết hợp inox và bộ hơi SLK có in mã QR trên sản phẩm. Thời gian bảo hành được theo dõi qua mã QR này, vì vậy khách hàng không cần giữ phiếu giấy.",
+      "Khi cần bảo hành, hãy liên hệ Đại Lộc Phát và gửi kèm hình ảnh mã QR trên sản phẩm để chúng tôi kiểm tra nhanh.",
+    ],
+  },
+  {
+    title: "Hỗ trợ khi nhận hàng",
+    body: [
+      "Nếu có vấn đề khi vừa nhận hàng, hãy báo ngay cho chúng tôi để được hỗ trợ. Đại Lộc Phát giao hàng toàn quốc và hỗ trợ khách hàng từ Bắc vào Nam.",
+      `Liên hệ: ${CONTACT.phone} (Mr. Phong), ${CONTACT.phone2} (Mr. Vũ) – có Zalo, hoặc số bàn ${CONTACT.phone3}. Địa chỉ: 149 Bùi Thanh Khiết, thị trấn Tân Túc, huyện Bình Chánh, TP.HCM.`,
+    ],
+  },
+];
 
-  // Toggle expansion for a section
-  const toggleSection = (section: string) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [section]: !prev[section],
-    }));
-  };
+const CSBH: React.FC = () => {
+  // Which sections are open, by index.
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({ 0: true });
+  const toggleSection = (index: number) =>
+    setExpanded((prev) => ({ ...prev, [index]: !prev[index] }));
 
   return (
     <main className="flex flex-col min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
@@ -39,118 +55,29 @@ const CSBH: React.FC = () => {
 
         {/* Policy Sections */}
         <section className="space-y-6">
-          {/* Privacy Policy */}
-          <div className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200">
-            <button
-              onClick={() => toggleSection("privacy")}
-              className="w-full bg-gray-800 text-white text-left px-6 py-4 flex justify-between items-center hover:bg-gray-900 transition-colors"
-            >
-              <h2 className="text-lg sm:text-xl font-semibold">
-                Privacy Policy
-              </h2>
-              <span className="text-xl">
-                {expandedSections.privacy ? "−" : "+"}
-              </span>
-            </button>
-            <div
-              className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                expandedSections.privacy
-                  ? "max-h-[1000px] opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
-            >
-              <div className="p-6">
-                <p className="text-gray-700 text-sm sm:text-base leading-relaxed">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                  eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-                  enim ad minim veniam, quis nostrud exercitation ullamco laboris
-                  nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor
-                  in reprehenderit in voluptate velit esse cillum dolore eu fugiat
-                  nulla pariatur.
-                </p>
-                <p className="text-gray-700 text-sm sm:text-base leading-relaxed mt-4">
-                  Excepteur sint occaecat cupidatat non proident, sunt in culpa
-                  qui officia deserunt mollit anim id est laborum. Sed ut
-                  perspiciatis unde omnis iste natus error sit voluptatem
-                  accusantium doloremque laudantium.
-                </p>
+          {POLICY_SECTIONS.map((section, index) => (
+            <div key={section.title} className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200">
+              <button
+                onClick={() => toggleSection(index)}
+                aria-expanded={!!expanded[index]}
+                className="w-full bg-gray-800 text-white text-left px-6 py-4 flex justify-between items-center hover:bg-gray-900 transition-colors"
+              >
+                <h2 className="text-lg sm:text-xl font-semibold">{section.title}</h2>
+                <span className="text-xl">{expanded[index] ? "−" : "+"}</span>
+              </button>
+              <div
+                className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                  expanded[index] ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"
+                }`}
+              >
+                <div className="p-6 space-y-4 text-gray-700 text-sm sm:text-base leading-relaxed">
+                  {section.body.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Terms of Service */}
-          <div className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200">
-            <button
-              onClick={() => toggleSection("terms")}
-              className="w-full bg-gray-800 text-white text-left px-6 py-4 flex justify-between items-center hover:bg-gray-900 transition-colors"
-            >
-              <h2 className="text-lg sm:text-xl font-semibold">
-                Terms of Service
-              </h2>
-              <span className="text-xl">
-                {expandedSections.terms ? "−" : "+"}
-              </span>
-            </button>
-            <div
-              className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                expandedSections.terms
-                  ? "max-h-[1000px] opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
-            >
-              <div className="p-6">
-                <p className="text-gray-700 text-sm sm:text-base leading-relaxed">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                  eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis
-                  ipsum suspendisse ultrices gravida. Risus commodo viverra
-                  maecenas accumsan lacus vel facilisis.
-                </p>
-                <p className="text-gray-700 text-sm sm:text-base leading-relaxed mt-4">
-                  Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit
-                  aut fugit, sed quia consequuntur magni dolores eos qui ratione
-                  voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem
-                  ipsum quia dolor sit amet.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Return Policy */}
-          <div className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200">
-            <button
-              onClick={() => toggleSection("returns")}
-              className="w-full bg-gray-800 text-white text-left px-6 py-4 flex justify-between items-center hover:bg-gray-900 transition-colors"
-            >
-              <h2 className="text-lg sm:text-xl font-semibold">
-                Return Policy
-              </h2>
-              <span className="text-xl">
-                {expandedSections.returns ? "−" : "+"}
-              </span>
-            </button>
-            <div
-              className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                expandedSections.returns
-                  ? "max-h-[1000px] opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
-            >
-              <div className="p-6">
-                <p className="text-gray-700 text-sm sm:text-base leading-relaxed">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                  eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-                  tellus elementum sagittis vitae et leo duis ut diam. Nunc sed
-                  blandit libero volutpat sed cras ornare arcu.
-                </p>
-                <p className="text-gray-700 text-sm sm:text-base leading-relaxed mt-4">
-                  At vero eos et accusamus et iusto odio dignissimos ducimus qui
-                  blanditiis praesentium voluptatum deleniti atque corrupti quos
-                  dolores et quas molestias excepturi sint occaecati cupiditate
-                  non provident.
-                </p>
-              </div>
-            </div>
-          </div>
+          ))}
         </section>
 
         {/* Contact Section */}

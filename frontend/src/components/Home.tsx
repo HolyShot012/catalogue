@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import picture from "../assets/temp.webp";
+import showcase from "../assets/parts-showcase.webp";
+import noPhoto from "../assets/no-photo.webp";
 import Seo from "./Seo";
 import axios from "axios";
 import { FaStar } from "react-icons/fa";
@@ -103,10 +104,10 @@ const Home: React.FC = () => {
             {/* Image */}
             <div className="lg:w-1/2">
               <img
-                src={picture}
+                src={showcase}
                 alt="Phụ tùng xe tải Đại Lộc Phát"
                 width={1200}
-                height={1385}
+                height={900}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-64 sm:h-80 lg:h-96 object-cover rounded-lg shadow-md"
@@ -169,7 +170,7 @@ const Home: React.FC = () => {
                     loading="lazy"
                     decoding="async"
                     className="w-full h-48 sm:h-56 object-contain bg-gray-100"
-                    onError={(e) => (e.currentTarget.src = picture)}
+                    onError={(e) => (e.currentTarget.src = noPhoto)}
                   />
                   <div className="p-4">
                     <h3 className="text-lg font-semibold text-gray-900">

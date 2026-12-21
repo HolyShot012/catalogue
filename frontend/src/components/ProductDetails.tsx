@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { absoluteUrl, apiUrl, categoryLabel, idFromSlug, imageUrl, productPath, CONTACT, Item } from '../config';
-import fallbackImage from '../assets/temp.webp';
+import fallbackImage from '../assets/no-photo.webp';
 import Seo from './Seo';
 
 const ProductDetails: React.FC = () => {
