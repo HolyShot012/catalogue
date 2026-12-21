@@ -4,9 +4,8 @@ import path from 'path';
 const cors = require('cors');
 import itemsRouter from './routers/items';
 import contactRouter from './routers/contact';
-import { UPLOAD_DIR } from './upload';
 import { ROOT } from './paths';
-import { CATEGORIES } from './model/products';
+import { listCategories } from './model/model';
 import { ALLOWED_ORIGINS, IS_PRODUCTION, login, logout, me, rateLimit, securityHeaders } from './security';
 
 const port = Number(process.env.PORT) || 3000;
@@ -36,8 +35,8 @@ app.get('/', (_req: Request, res: Response) => {
     });
 });
 
-// Serve uploaded images
-app.use('/upload', express.static(UPLOAD_DIR));
+// Default photo for products without one (real photos are in Supabase Storage)
+app.use('/upload', express.static(path.join(ROOT, 'upload')));
 
 // Login for the admin dashboard
 app.post('/api/auth/login', ...login);
@@ -51,8 +50,8 @@ app.use(
     rateLimit({ windowMs: 10 * 60 * 1000, max: 30, message: 'Quá nhiều yêu cầu, vui lòng thử lại sau.' }),
     contactRouter,
 );
-app.get('/api/categories', (_req: Request, res: Response) => {
-    res.json({ result: 'ok', data: CATEGORIES });
+app.get('/api/categories', async (_req: Request, res: Response) => {
+    res.json({ result: 'ok', data: await listCategories() });
 });
 
 // Unknown API paths and unexpected errors: short JSON answers, no stack traces.

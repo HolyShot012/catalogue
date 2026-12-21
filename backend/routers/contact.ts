@@ -1,34 +1,15 @@
 import express, { Request, Response } from 'express';
-import fs from 'fs/promises';
-import path from 'path';
-import { ROOT } from '../paths';
+import { check, db, run } from '../db';
 import { requireAdmin } from '../security';
 
 const router = express.Router();
 
-// Messages from the website's contact form are appended to this file.
-const DATA_DIR = path.join(ROOT, 'data');
-const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
-
-interface ContactMessage {
-    id: number;
-    name: string;
-    email: string;
-    phone: string;
-    message: string;
-    createdAt: string;
-}
-
-const readMessages = async (): Promise<ContactMessage[]> => {
-    try {
-        return JSON.parse(await fs.readFile(MESSAGES_FILE, 'utf8'));
-    } catch {
-        return [];
-    }
-};
-
 const str = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
+const validationError = (res: Response, details: string) =>
+    res.status(400).json({ result: 'error', errors: [{ status: 400, title: 'Validation Error', details }] });
+
+// Message from the website's contact form.
 router.post('/', async (req: Request, res: Response) => {
     const body = req.body ?? {};
     const name = str(body.name, 100);
@@ -37,43 +18,45 @@ router.post('/', async (req: Request, res: Response) => {
     const message = str(body.message, 2000);
 
     if (!name || !message || (!email && !phone)) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Validation Error', details: 'Vui lòng nhập họ tên, lời nhắn và email hoặc số điện thoại.' }]
-        });
+        return validationError(res, 'Vui lòng nhập họ tên, lời nhắn và email hoặc số điện thoại.');
     }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Validation Error', details: 'Địa chỉ email không hợp lệ.' }]
-        });
+        return validationError(res, 'Địa chỉ email không hợp lệ.');
     }
 
-    try {
-        await fs.mkdir(DATA_DIR, { recursive: true });
-        const messages = await readMessages();
-        const entry: ContactMessage = {
-            id: (messages.at(-1)?.id ?? 0) + 1,
-            name, email, phone, message,
-            createdAt: new Date().toISOString(),
-        };
-        messages.push(entry);
-        await fs.writeFile(MESSAGES_FILE, JSON.stringify(messages, null, 2));
-        console.log(`New contact message #${entry.id} from ${name}`);
-        res.status(201).json({ result: 'ok', message: 'Message received' });
-    } catch (err) {
-        console.error('Failed to save contact message:', err);
-        res.status(500).json({
+    const { error } = await db.from('contact_messages').insert({ name, email: email || null, phone: phone || null, message });
+    if (error) {
+        console.error('Failed to save contact message:', error.message);
+        return res.status(500).json({
             result: 'error',
-            errors: [{ status: 500, title: 'Server Error', details: 'Không thể gửi tin nhắn, vui lòng thử lại.' }]
+            errors: [{ status: 500, title: 'Server Error', details: 'Không thể gửi tin nhắn, vui lòng thử lại.' }],
         });
     }
+    res.status(201).json({ result: 'ok', message: 'Message received' });
 });
 
-// List received messages (newest first) for the admin dashboard.
+// Received messages, newest first, for the admin dashboard.
 router.get('/', requireAdmin, async (_req: Request, res: Response) => {
-    const messages = await readMessages();
-    res.json({ result: 'ok', data: messages.reverse() });
+    const rows = check(
+        await db
+            .from('contact_messages')
+            .select('id, name, email, phone, message, created_at, read_at')
+            .order('created_at', { ascending: false })
+            .limit(500),
+        'list messages',
+    );
+    res.json({
+        result: 'ok',
+        data: rows.map((m) => ({ ...m, createdAt: m.created_at, readAt: m.read_at })),
+    });
+});
+
+// Mark a message as read.
+router.post('/:id/read', requireAdmin, async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return validationError(res, 'Invalid ID');
+    run(await db.from('contact_messages').update({ read_at: new Date().toISOString() }).eq('id', id), 'mark read');
+    res.json({ result: 'ok' });
 });
 
 export default router;

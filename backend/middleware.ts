@@ -1,128 +1,60 @@
 import { Request, Response, NextFunction } from 'express';
-import { QueryParams } from './model/model';
-import { CATEGORIES } from './model/products';
+import { listCategories, QueryParams } from './model/model';
 
 interface QueryRequest extends Request {
     queryParams?: QueryParams;
 }
 
+const badRequest = (res: Response, details: string, title = 'Bad Request') =>
+    res.status(400).json({ result: 'error', errors: [{ status: 400, title, details }] });
+
+const asStrings = (value: unknown): string[] =>
+    (Array.isArray(value) ? value : value === undefined ? [] : [value]).map((v) => String(v));
+
+// ?offset=0&limit=10&category=Piston&category=Miểng&search=hino&sort[name]=asc
 const validateQueryParams = (req: QueryRequest, res: Response, next: NextFunction) => {
-    const offset = parseInt(req.query.offset as unknown as string, 10) || 0;
-    const limit = parseInt(req.query.limit as unknown as string, 10) || 10;
-    if (offset < 0 || limit <= 0 || limit > 100) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Bad Request', details: 'Invalid pagination parameters' }]
-        });
-    }
+    const offset = parseInt(String(req.query.offset ?? ''), 10) || 0;
+    const limit = parseInt(String(req.query.limit ?? ''), 10) || 10;
+    if (offset < 0 || limit <= 0 || limit > 100) return badRequest(res, 'Invalid pagination parameters');
 
-    const queryParams: QueryParams = {
-        offset: offset,
-        limit: limit,
-    };
+    const queryParams: QueryParams = { offset, limit };
 
-    if (req.query.sort) {
-        const sort = req.query.sort as { [key: string]: string };
+    if (req.query.sort && typeof req.query.sort === 'object') {
+        const sort = req.query.sort as Record<string, string>;
         const field = Object.keys(sort)[0];
         const order = sort[field];
-        if (order !== 'asc' && order !== 'desc') {
-            return res.status(400).json({
-                result: 'error',
-                errors: [{ status: 400, title: 'Bad Request', details: 'Invalid sort order' }]
-            });
-        }
-        queryParams.sort = {
-            field: field,
-            order: order
-        };
+        if (order !== 'asc' && order !== 'desc') return badRequest(res, 'Invalid sort order');
+        queryParams.sort = { field, order };
     }
 
-    if (req.query.filter) {
-        const filteredValues = Array.isArray(req.query.filter) ? req.query.filter : [req.query.filter];
-        queryParams.filter = filteredValues.map(value => {
-            if (typeof value === 'object' && 'field' in value && 'value' in value) {
-                return value as { field: string; value: string | number };
-            }
-            return { field: 'name', value: value as string };
-        });
+    const categories = asStrings(req.query.category).filter(Boolean);
+    if (categories.length) queryParams.categories = categories.slice(0, 20);
 
-        for (const filter of queryParams.filter) {
-            if (!filter.value && filter.value !== 0) { // Allow 0 as a valid value
-                return res.status(400).json({
-                    result: 'error',
-                    errors: [{ status: 400, title: 'Bad Request', details: 'Invalid filter value' }]
-                });
-            }
-        }
-    }
-
-    // Handle category query parameter
-    if (req.query.category) {
-        const categories = Array.isArray(req.query.category)
-            ? req.query.category.map(cat => (typeof cat === 'string' ? cat : String(cat)))
-            : [typeof req.query.category === 'string' ? req.query.category : String(req.query.category)];
-        queryParams.filter = queryParams.filter || [];
-        queryParams.filter.push({ field: 'category', value: categories });
-    }
+    const search = asStrings(req.query.search)[0]?.trim();
+    if (search) queryParams.search = search.slice(0, 100);
 
     req.queryParams = queryParams;
     next();
 };
 
-const validateItem = (req: Request, res: Response, next: NextFunction) => {
-    const { name, description, image, category } = req.body ?? {};
+const validateItem = async (req: Request, res: Response, next: NextFunction) => {
+    const { name, description, category } = req.body ?? {};
 
-    // image is optional: an uploaded file (req.file) or the existing image is used instead
-    if (!name || !description) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Validation Error', details: 'Missing required fields' }]
-        });
+    if (typeof name !== 'string' || typeof description !== 'string' || !name.trim() || !description.trim()) {
+        return badRequest(res, 'Missing required fields', 'Validation Error');
     }
-
-    if (typeof name !== 'string' || typeof description !== 'string' || (image !== undefined && typeof image !== 'string')) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Validation Error', details: 'Invalid field types' }]
-        });
+    if (name.length > 200 || description.length > 10000) {
+        return badRequest(res, 'Tên tối đa 200 ký tự, mô tả tối đa 10000 ký tự.', 'Validation Error');
     }
 
     if (category !== undefined && category !== '') {
-        if (typeof category !== 'string' && !Array.isArray(category)) {
-            return res.status(400).json({
-                result: 'error',
-                errors: [{ status: 400, title: 'Validation Error', details: 'Category must be a string or array of strings' }]
-            });
-        }
-        const validCategories = CATEGORIES;
-        const categoriesToCheck = Array.isArray(category) ? category : [category];
-        if (categoriesToCheck.some(cat => typeof cat !== 'string' || !validCategories.includes(cat))) {
-            return res.status(400).json({
-                result: 'error',
-                errors: [
-                    {
-                        status: 400,
-                        title: 'Validation Error',
-                        details: `Category must be one of: ${validCategories.join(', ')}`
-                    }
-                ]
-            });
+        const validCategories = await listCategories();
+        if (typeof category !== 'string' || !validCategories.includes(category)) {
+            return badRequest(res, `Category must be one of: ${validCategories.join(', ')}`, 'Validation Error');
         }
     }
 
     next();
 };
 
-const validateId = (req: Request, res: Response, next: NextFunction) => {
-    const id = parseInt(String(req.params.id), 10);
-    if (isNaN(id) || !Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-            result: 'error',
-            errors: [{ status: 400, title: 'Bad Request', details: 'Invalid ID' }]
-        });
-    }
-
-    next();
-};
-
-export { validateQueryParams, validateId, validateItem };
+export { validateQueryParams, validateItem };

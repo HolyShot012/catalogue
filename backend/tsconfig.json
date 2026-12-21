@@ -8,6 +8,20 @@
     "esModuleInterop": true,
     "skipLibCheck": true
   },
-  "include": ["server.ts", "paths.ts", "upload.ts", "middleware.ts", "security.ts","model/**/*", "routers/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "server.ts",
+    "paths.ts",
+    "env.ts",
+    "db.ts",
+    "upload.ts",
+    "middleware.ts",
+    "security.ts",
+    "model/**/*",
+    "routers/**/*",
+    "seed/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

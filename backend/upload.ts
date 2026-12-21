@@ -1,52 +1,52 @@
-import multer, { StorageEngine, FileFilterCallback } from 'multer';
+import multer, { FileFilterCallback } from 'multer';
 import { Request } from 'express';
-import fs from 'fs';
+import crypto from 'crypto';
 import path from 'path';
-import { ROOT } from './paths';
+import { storage } from './db';
 
-// Absolute path so it matches the folder server.ts serves at /upload,
-// no matter which directory the server is started from.
-export const UPLOAD_DIR = path.join(ROOT, 'upload');
-
-const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-
-// Keep only safe characters so a name can never escape the upload folder.
-const sanitize = (name: string): string =>
-    path.basename(name).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 100);
-
-const storage: StorageEngine = multer.diskStorage({
-    destination: (_req, _file, cb) => {
-        fs.mkdir(UPLOAD_DIR, { recursive: true }, (err) => {
-            if (err) {
-                return cb(new Error(`Failed to create upload directory: ${err.message}`), UPLOAD_DIR);
-            }
-            cb(null, UPLOAD_DIR);
-        });
-    },
-    filename: (req: Request, file, cb) => {
-        const extension = path.extname(file.originalname).slice(1).toLowerCase();
-        // Optional custom name from the form field "image" (with or without extension).
-        const requested = typeof req.body?.image === 'string' && req.body.image.trim()
-            ? path.parse(req.body.image.trim()).name
-            : path.parse(file.originalname).name;
-        const base = sanitize(requested) || 'item';
-        cb(null, `${base}-${Date.now()}.${extension}`);
-    }
-});
-
-const fileFilter = (_req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
-    const extension = path.extname(file.originalname).slice(1).toLowerCase();
-    cb(null, ALLOWED_EXTENSIONS.includes(extension));
+const ALLOWED: Record<string, { mime: string; test: (b: Buffer) => boolean }> = {
+    jpg: { mime: 'image/jpeg', test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+    jpeg: { mime: 'image/jpeg', test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+    png: { mime: 'image/png', test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+    gif: { mime: 'image/gif', test: (b) => ['GIF87a', 'GIF89a'].includes(b.subarray(0, 6).toString('ascii')) },
+    webp: { mime: 'image/webp', test: (b) => b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WEBP' },
 };
 
+const extensionOf = (fileName: string) => path.extname(fileName).slice(1).toLowerCase();
+
+// Keep only safe characters for the stored file name.
+const sanitize = (name: string): string =>
+    path.parse(path.basename(name)).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80) || 'anh';
+
+const fileFilter = (_req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
+    cb(null, extensionOf(file.originalname) in ALLOWED);
+};
+
+// Files are kept in memory only long enough to check and send them to Supabase Storage.
 const upload = multer({
-    storage,
+    storage: multer.memoryStorage(),
     fileFilter,
-    limits: {
-        fileSize: 5 * 1024 * 1024, // 5MB
-        fields: 10,
-        files: 1,
-    }
+    limits: { fileSize: 5 * 1024 * 1024, fields: 10, files: 1 },
 });
+
+// The extension can lie: check the file's first bytes.
+export const isRealImage = (file: Express.Multer.File): boolean => {
+    const kind = ALLOWED[extensionOf(file.originalname)];
+    return Boolean(kind && kind.test(file.buffer));
+};
+
+// Upload a checked image to the bucket; returns its path, e.g. uploads/piston-ab12cd34.webp.
+export const saveImage = async (file: Express.Multer.File, requestedName?: string): Promise<string> => {
+    const ext = extensionOf(file.originalname);
+    const base = sanitize(requestedName?.trim() || file.originalname);
+    const storagePath = `uploads/${base}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const { error } = await storage.upload(storagePath, file.buffer, {
+        contentType: ALLOWED[ext].mime,
+        cacheControl: '31536000',
+        upsert: false,
+    });
+    if (error) throw new Error(`upload photo: ${error.message}`);
+    return storagePath;
+};
 
 export default upload;

@@ -34,3 +34,5 @@ td img { width: 64px; height: 64px; object-fit: contain; background: #f3f4f6; bo
 .login .card { width: 100%; max-width: 380px; }
 .login h1 { font-size: 1.4rem; margin-bottom: 1.25rem; }
 .login .btn { width: 100%; margin-top: 1rem; }
+.mt { margin-top: .9rem; }
+.user { display: flex; align-items: center; gap: .75rem; color: #4b5563; }

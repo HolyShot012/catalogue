@@ -1,9 +1,12 @@
 import fs from 'fs';
 import path from 'path';
-import { UPLOAD_DIR } from '../upload';
 
-// Product groups the website sells. Admin form, API validation and the
-// website's filter all use this list.
+// Starting data loaded into Supabase by seed/seed.ts. After that the database
+// is the source of truth: edit products in the admin dashboard, not here.
+
+export const PHOTO_DIR = path.join(__dirname, 'photos');
+
+// Product groups, in the order the website shows them.
 export const CATEGORIES = [
     'Xi lanh',
     'Bộ hơi',
@@ -22,16 +25,17 @@ export interface SeedProduct {
     category: string;
     description: string;
     featured?: boolean;
-    // Photos are upload/products/<photoPrefix>-<n>.webp
+    // Photos are seed/photos/<photoPrefix>-<n>.webp
     photoPrefix?: string;
     // Which photo (number in the file name) to show first. Default: 1.
     firstPhoto?: number;
 }
 
-// Photos for one product: upload/products/<prefix>-1.webp, -2.webp, ... in number order.
+// Photos for one product: seed/photos/<prefix>-1.webp, -2.webp, ... in number
+// order, starting at firstPhoto. Returned as Storage paths (products/<file>).
 export const productPhotos = (prefix?: string, first = 1): string[] => {
     if (!prefix) return [];
-    const dir = path.join(UPLOAD_DIR, 'products');
+    const dir = PHOTO_DIR;
     if (!fs.existsSync(dir)) return [];
     const re = new RegExp(`^${prefix}-(\\d+)\\.webp$`);
     const photos = fs

@@ -48,10 +48,11 @@ function showLogin(message = '') {
     $('login-view').classList.remove('hidden');
     $('login-error').textContent = message;
     $('login-password').value = '';
-    $('login-password').focus();
+    ($('login-username').value ? $('login-password') : $('login-username')).focus();
 }
 
-function showApp() {
+function showApp(displayName) {
+    $('who').textContent = displayName ? `Xin chào, ${displayName}` : '';
     $('login-view').classList.add('hidden');
     $('app-view').classList.remove('hidden');
     loadCategories();
@@ -68,11 +69,12 @@ $('login-form').addEventListener('submit', async (e) => {
         const res = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ password: $('login-password').value }),
+            body: JSON.stringify({ username: $('login-username').value, password: $('login-password').value }),
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.errors?.[0]?.details || 'Đăng nhập thất bại.');
-        showApp();
+        const who = await fetch('/api/auth/me').then((r) => r.json()).catch(() => ({}));
+        showApp(who.displayName);
     } catch (err) {
         $('login-error').textContent = err.message;
         $('login-password').select();
@@ -239,7 +241,7 @@ $('items-body').addEventListener('click', (e) => {
 fetch('/api/auth/me', { credentials: 'same-origin' })
     .then((res) => res.json())
     .then((body) => {
-        if (body.loggedIn) showApp();
-        else showLogin(body.configured ? '' : 'Chưa cài đặt mật khẩu quản trị (ADMIN_PASSWORD_HASH).');
+        if (body.loggedIn) showApp(body.displayName);
+        else showLogin();
     })
     .catch(() => showLogin('Không kết nối được máy chủ.'));
