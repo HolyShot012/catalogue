@@ -23,8 +23,8 @@ const main = async () => {
     const [usernameArg, ...nameParts] = process.argv.slice(2);
     const username = (usernameArg ?? '').trim().toLowerCase();
     const displayName = nameParts.join(' ').trim() || username;
-    if (!/^[a-z0-9._-]{3,50}$/.test(username)) {
-        throw new Error('Usage: yarn --cwd backend create-admin <username> "<Display name>"  (username: 3-50 of a-z 0-9 . _ -)');
+    if (!/^[a-z0-9._-]{2,50}$/.test(username)) {
+        throw new Error('Usage: yarn --cwd backend create-admin <username> "<Display name>"  (username: 2-50 of a-z 0-9 . _ -)');
     }
 
     const password = process.env.ADMIN_PASSWORD ?? (await askHidden(`Mật khẩu cho ${username} (ít nhất 12 ký tự): `));
