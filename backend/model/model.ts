@@ -1,3 +1,5 @@
+import { SEED_PRODUCTS, productPhotos } from './products';
+
 interface QueryParams {
     offset?: number;
     limit?: number;
@@ -17,6 +19,10 @@ interface Item {
     description: string;
     category?: string;
     image: string;
+    // Extra photos shown in the product page gallery (file names like image).
+    images?: string[];
+    // Highlighted products ("Sản phẩm đặc biệt"), listed first.
+    featured?: boolean;
 }
 
 interface ItemResponse {
@@ -27,16 +33,22 @@ interface ItemResponse {
     limit: number;
 }
 
-let mockData: Item[] = [];
-for (let i = 1; i <= 100; i++) {
-    mockData.push({
-        id: i,
-        name: `Item ${i}`,
-        description: `Description for item ${i}`,
-        category: i % 3 === 0 ? 'Piston' : i % 3 === 1 ? 'Rings' : 'Valves',
-        image: `temp.webp`
-    });
-}
+const DEFAULT_IMAGE = 'temp.webp';
+
+// Starting catalogue: the company's real product groups (model/products.ts).
+// Still kept in memory, so admin changes are lost when the server restarts.
+let mockData: Item[] = SEED_PRODUCTS.map((p, i) => {
+    const photos = productPhotos(p.photoPrefix, p.firstPhoto);
+    return {
+        id: i + 1,
+        name: p.name,
+        description: p.description,
+        category: p.category,
+        image: photos[0] ?? DEFAULT_IMAGE,
+        images: photos,
+        featured: p.featured ?? false,
+    };
+});
 
 let nextId = mockData.length + 1;
 
@@ -91,8 +103,6 @@ const getItems = (params: QueryParams): ItemResponse => {
     };
 };
 
-const DEFAULT_IMAGE = 'temp.webp';
-
 // Items store only the file name; strip any URL or /upload/ prefix a client sent back.
 const toFileName = (image: string): string => {
     const name = image.split('/').pop() || '';
@@ -122,6 +132,7 @@ const updateItem = (
 
     const cleanImage = image ? toFileName(image) : undefined;
     mockData[index] = {
+        ...mockData[index],
         id,
         name,
         description,

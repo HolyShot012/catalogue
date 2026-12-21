@@ -5,8 +5,8 @@ import Seo from './Seo';
 
 
 const results = [
-    { span: "50", text: "năm phát triển" },
-    { span: "21", text: "số loại sản phẩm" },
+    { span: "31", text: "năm kinh nghiệm" },
+    { span: "1000", text: "mặt hàng phụ tùng" },
     { span: "3", text: "các hãng của mặt hàng" },
     { span: "300", text: "số lượng khách hàng tin dùng" }
 ]

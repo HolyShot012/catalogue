@@ -49,6 +49,7 @@ const footerList: FooterProps[] = [
       { title: `Email: ${CONTACT.email}`, url: `mailto:${CONTACT.email}` },
       { title: `SĐT: ${CONTACT.phone}`, url: CONTACT.phoneHref },
       { title: `SĐT: ${CONTACT.phone2}`, url: CONTACT.phone2Href },
+      { title: `Điện thoại bàn: ${CONTACT.phone3}`, url: CONTACT.phone3Href },
       { title: `Địa chỉ: ${CONTACT.address}`, url: CONTACT.mapsUrl },
     ],
   },

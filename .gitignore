@@ -5,3 +5,7 @@ frontend/dist/
 backend/dist/
 backend/data/
 backend/.tmp/
+
+# Local secrets (admin password hash). Use .env.example as the template.
+.env
+backend/.env

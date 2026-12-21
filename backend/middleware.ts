@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { QueryParams } from './model/model';
+import { CATEGORIES } from './model/products';
 
 interface QueryRequest extends Request {
     queryParams?: QueryParams;
@@ -93,7 +94,7 @@ const validateItem = (req: Request, res: Response, next: NextFunction) => {
                 errors: [{ status: 400, title: 'Validation Error', details: 'Category must be a string or array of strings' }]
             });
         }
-        const validCategories = ['Piston', 'Rings', 'Valves'];
+        const validCategories = CATEGORIES;
         const categoriesToCheck = Array.isArray(category) ? category : [category];
         if (categoriesToCheck.some(cat => typeof cat !== 'string' || !validCategories.includes(cat))) {
             return res.status(400).json({

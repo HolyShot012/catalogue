@@ -16,6 +16,8 @@ const ProductDetails: React.FC = () => {
     const [product, setProduct] = useState<Item | null>(passed && String(passed.id) === id ? passed : null);
     const [loading, setLoading] = useState(!product);
     const [notFound, setNotFound] = useState(false);
+    // Photo shown large; the gallery below switches it.
+    const [selected, setSelected] = useState<string | null>(null);
 
     // ...and always load it from the API, so direct links and refreshes work too.
     useEffect(() => {
@@ -53,6 +55,10 @@ const ProductDetails: React.FC = () => {
         }
     }, [product, id, pathname, navigate, state]);
 
+    useEffect(() => {
+        setSelected(null);
+    }, [id]);
+
     if (loading) {
         return (
             <main className="min-h-[60vh] p-10 flex justify-center items-center bg-gray-100">
@@ -73,6 +79,8 @@ const ProductDetails: React.FC = () => {
 
     const label = categoryLabel(product.category);
     const image = imageUrl(product.image);
+    const gallery = [...new Set([product.image, ...(product.images ?? [])])].map(imageUrl);
+    const shown = selected && gallery.includes(selected) ? selected : image;
     const text = product.description.trim().replace(/([^.!?])$/, '$1.');
     const description = `${product.name}${label ? ` – ${label}` : ''}. ${text} Phụ tùng xe tải chính hãng tại Đại Lộc Phát, Bình Chánh, TP.HCM. Gọi ${CONTACT.phone}.`;
 
@@ -89,7 +97,7 @@ const ProductDetails: React.FC = () => {
                         '@type': 'Product',
                         name: product.name,
                         description: product.description,
-                        image: absoluteUrl(image),
+                        image: gallery.map(absoluteUrl),
                         sku: String(product.id),
                         category: label || undefined,
                         brand: { '@type': 'Brand', name: CONTACT.companyName },
@@ -117,15 +125,42 @@ const ProductDetails: React.FC = () => {
                 <div className="w-full sm:w-1/2">
                     <div className="relative aspect-square max-w-md mx-auto">
                         <img
-                            src={image}
+                            src={shown}
                             alt={label ? `${product.name} – ${label}` : product.name}
-                            className="w-full h-full object-cover rounded-lg shadow-lg bg-gray-200"
+                            className="w-full h-full object-contain rounded-lg shadow-lg bg-white"
                             onError={(e) => (e.currentTarget.src = fallbackImage)}
                         />
                     </div>
+                    {gallery.length > 1 && (
+                        <ul className="mt-4 max-w-md mx-auto grid grid-cols-5 gap-2" aria-label="Ảnh sản phẩm">
+                            {gallery.map((src, i) => (
+                                <li key={src}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelected(src)}
+                                        aria-label={`Xem ảnh ${i + 1}`}
+                                        className={`block w-full aspect-square rounded border-2 bg-white overflow-hidden cursor-pointer ${src === shown ? 'border-blue-500' : 'border-transparent hover:border-gray-300'}`}
+                                    >
+                                        <img
+                                            src={src}
+                                            alt={`${product.name} – ảnh ${i + 1}`}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-full h-full object-contain"
+                                        />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </div>
                 <div className="w-full sm:w-1/2 space-y-6">
                     <h1 className="text-2xl sm:text-3xl font-bold">{product.name}</h1>
+                    {product.featured && (
+                        <span className="inline-block bg-red-600 text-white text-sm font-semibold px-3 py-1 rounded">
+                            Sản phẩm đặc biệt
+                        </span>
+                    )}
                     {product.category && (
                         <p className="text-gray-700">
                             <span className="font-semibold">Phân loại:</span> {label}

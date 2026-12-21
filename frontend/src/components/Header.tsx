@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FaHome, FaBars, FaTimes, FaPhoneAlt, FaEnvelope } from "react-icons/fa";
+import { FaBars, FaTimes, FaPhoneAlt, FaEnvelope } from "react-icons/fa";
 import { Link, NavLink } from "react-router-dom";
 import { CONTACT, NAV_LINKS } from "../config";
 
@@ -32,7 +32,7 @@ const Header: React.FC = () => {
       <header className="w-full bg-gray-800 text-white p-5 z-10 top-0 relative">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2.5 no-underline text-white" onClick={closeMenu}>
-            <FaHome size={24} />
+            <img src="/logo.png" alt="Logo Đại Lộc Phát" width={40} height={40} className="h-11 w-11 object-contain bg-white rounded-md p-0.5" />
             <span className="text-xl sm:text-2xl m-0 text-white">{CONTACT.companyName}</span>
           </Link>
 

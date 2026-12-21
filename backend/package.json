@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node dev.js",
     "build": "tsc",
-    "serve": "node dist/server.js"
+    "serve": "node dist/server.js",
+    "hash-password": "node hash-password.js"
   },
   "dependencies": {
     "@types/express": "^5.0.1",

@@ -1,13 +1,19 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { validateItem, validateQueryParams } from '../middleware';
 import { createItem, deleteItemById, getItems, Item, QueryParams, updateItem } from '../model/model';
+import fs from 'fs';
 import upload from '../upload';
+import { isRealImage, requireAdmin } from '../security';
 
 const router = express.Router();
 
 // Images are returned as paths relative to the server (/upload/<file>), so the
 // same response works from the admin page, the Vite dev proxy and production.
-const withImageUrl = (item: Item) => ({ ...item, image: `/upload/${item.image}` });
+const withImageUrl = (item: Item) => ({
+    ...item,
+    image: `/upload/${item.image}`,
+    images: (item.images ?? []).map((img) => `/upload/${img}`),
+});
 
 const sendError = (res: Response, status: number, title: string, details: string) =>
     res.status(status).json({ result: 'error', errors: [{ status, title, details }] });
@@ -24,6 +30,11 @@ const optionalUpload = (req: Request, res: Response, next: NextFunction) => {
         if (err) {
             const message = err instanceof Error ? err.message : String(err);
             return sendError(res, 400, 'Bad Request', 'Error processing file upload: ' + message);
+        }
+        // The extension can lie; check the file's first bytes and drop anything that isn't an image.
+        if (req.file && !isRealImage(req.file.path)) {
+            fs.rmSync(req.file.path, { force: true });
+            return sendError(res, 400, 'Bad Request', 'File không phải là hình ảnh hợp lệ.');
         }
         next();
     });
@@ -45,7 +56,7 @@ router.get('/:id', (req: Request, res: Response) => {
     res.json({ result: 'ok', message: 'Item found successfully', item: withImageUrl(item) });
 });
 
-router.post('/', optionalUpload, validateItem, (req: Request, res: Response) => {
+router.post('/', requireAdmin, optionalUpload, validateItem, (req: Request, res: Response) => {
     const { name, description, category, image } = req.body;
     // Use the name multer actually saved the file under.
     const newImage = req.file ? req.file.filename : image;
@@ -54,7 +65,7 @@ router.post('/', optionalUpload, validateItem, (req: Request, res: Response) => 
     res.status(201).json({ result: 'ok', message: 'Item added successfully', newItem: withImageUrl(newItem) });
 });
 
-router.put('/:id', optionalUpload, validateItem, (req: Request, res: Response) => {
+router.put('/:id', requireAdmin, optionalUpload, validateItem, (req: Request, res: Response) => {
     const id = parseId(req);
     if (id === null) return sendError(res, 400, 'Bad Request', 'Invalid ID');
 
@@ -67,7 +78,7 @@ router.put('/:id', optionalUpload, validateItem, (req: Request, res: Response) =
     res.json({ result: 'ok', message: 'Item updated successfully', updatedItem: withImageUrl(updatedItem) });
 });
 
-router.delete('/:id', (req: Request, res: Response) => {
+router.delete('/:id', requireAdmin, (req: Request, res: Response) => {
     const id = parseId(req);
     if (id === null) return sendError(res, 400, 'Bad Request', 'Invalid ID');
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
-import { apiUrl, imageUrl, productPath, categoryLabel, CATEGORIES, CATEGORY_LABELS, Item } from '../config';
+import { apiUrl, imageUrl, productPath, categoryLabel, ALL_CATEGORIES, Item } from '../config';
 import fallbackImage from '../assets/temp.webp';
 import Seo from './Seo';
 
@@ -15,7 +15,15 @@ const Products: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [selectedCategories, setSelectedCategories] = useState<string[]>(['All']); // Default to "All"
 
-    const categories = ['All', ...CATEGORIES];
+    const [categoryList, setCategoryList] = useState<string[]>([]);
+    const categories = [ALL_CATEGORIES, ...categoryList];
+
+    useEffect(() => {
+        axios
+            .get(apiUrl('/api/categories'))
+            .then((res) => setCategoryList(res.data.data ?? []))
+            .catch((err) => console.error('API Error:', err));
+    }, []);
 
     useEffect(() => {
         setLoading(true);
@@ -53,7 +61,7 @@ const Products: React.FC = () => {
                 ? prev.filter((c) => c !== category)
                 : [...prev.filter((c) => c !== 'All'), category];
             // Auto-select "All" if all categories are selected
-            const allSelected = CATEGORIES.every(cat => newCategories.includes(cat));
+            const allSelected = categoryList.length > 0 && categoryList.every(cat => newCategories.includes(cat));
             return allSelected ? ['All'] : newCategories;
         });
         setOffset(0); // Reset offset when category changes
@@ -62,10 +70,10 @@ const Products: React.FC = () => {
     return (
         <main className="h-full p-4 sm:p-10 flex flex-col items-center justify-center bg-gray-100">
             <Seo
-                title="Piston, xéc măng, xu páp xe tải – Sản phẩm | Đại Lộc Phát"
-                description="Danh mục phụ tùng động cơ xe tải tại Đại Lộc Phát: piston, xéc măng (bạc piston), xu páp cho xe tải Trung Quốc, Nhật Bản, Hàn Quốc. Giá tận gốc, bán sỉ và lẻ, giao hàng toàn quốc."
+                title="Xi lanh, piston, séc măng xe tải – Sản phẩm | Đại Lộc Phát"
+                description="Danh mục phụ tùng động cơ xe tải tại Đại Lộc Phát: xi lanh (sơ mi), bộ hơi, piston, séc măng, miểng dên, trục cam, trục cơ, ron bộ, sinh hàn, valve và git cho xe tải Trung Quốc, Nhật Bản, Hàn Quốc. Giá tận gốc, giao hàng toàn quốc."
             />
-            <h1 className="text-3xl font-bold mb-6 text-center">Phụ tùng xe tải: piston, xéc măng, xu páp</h1>
+            <h1 className="text-3xl font-bold mb-6 text-center">Phụ tùng động cơ xe tải</h1>
             <section className="w-full flex flex-col md:flex-row gap-8">
                 <div className="md:flex-1 bg-white rounded-lg shadow-md p-6 h-fit">
                     <h2 className="text-xl font-bold mb-4">Phân loại</h2>
@@ -78,7 +86,7 @@ const Products: React.FC = () => {
                                 onChange={() => handleCategoryChange(category)}
                                 className="mr-2"
                             />
-                            <label htmlFor={`category-${category}`}>{CATEGORY_LABELS[category] ?? category}</label>
+                            <label htmlFor={`category-${category}`}>{categoryLabel(category)}</label>
                         </div>
                     ))}
                 </div>
@@ -99,20 +107,25 @@ const Products: React.FC = () => {
                         <>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {products.map((product) => (
-                                    <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden">
+                                    <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden relative">
+                                        {product.featured && (
+                                            <span className="absolute top-2 left-2 z-10 bg-red-600 text-white text-xs font-semibold px-2 py-1 rounded">
+                                                Sản phẩm đặc biệt
+                                            </span>
+                                        )}
                                         <Link to={productPath(product)} state={{ product }}>
                                             <img
                                                 src={imageUrl(product.image)}
                                                 alt={product.category ? `${product.name} – ${categoryLabel(product.category)}` : product.name}
                                                 loading="lazy"
                                                 decoding="async"
-                                                className="w-full h-48 object-cover bg-gray-200"
+                                                className="w-full h-48 object-contain bg-gray-100"
                                                 onError={(e) => (e.currentTarget.src = fallbackImage)}
                                             />
                                         </Link>
                                         <div className="p-4">
                                             <h2 className="font-bold text-lg mb-2">{product.name}</h2>
-                                            <p className="text-gray-600">{product.description}</p>
+                                            <p className="text-gray-600 line-clamp-3">{product.description}</p>
                                             <Link
                                                 to={productPath(product)}
                                                 state={{ product }}

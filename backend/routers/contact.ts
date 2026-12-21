@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import fs from 'fs/promises';
 import path from 'path';
 import { ROOT } from '../paths';
+import { requireAdmin } from '../security';
 
 const router = express.Router();
 
@@ -70,7 +71,7 @@ router.post('/', async (req: Request, res: Response) => {
 });
 
 // List received messages (newest first) for the admin dashboard.
-router.get('/', async (_req: Request, res: Response) => {
+router.get('/', requireAdmin, async (_req: Request, res: Response) => {
     const messages = await readMessages();
     res.json({ result: 'ok', data: messages.reverse() });
 });

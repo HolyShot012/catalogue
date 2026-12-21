@@ -18,6 +18,9 @@ export const CONTACT = {
   phoneHref: 'tel:0903902070',
   phone2: '0918 727 816',
   phone2Href: 'tel:0918727816',
+  // Company landline
+  phone3: '028 3760 0348',
+  phone3Href: 'tel:02837600348',
   zalo: 'https://zalo.me/0903902070',
   facebook: 'https://facebook.com/phutungdailocphat',
   // Leave empty to hide WeChat links until there is a real WeChat ID/link.
@@ -35,15 +38,9 @@ export const NAV_LINKS = [
   { title: 'Liên hệ', to: '/lien-he' },
 ];
 
-// API category values. Labels are what visitors (and search engines) see.
-export const CATEGORIES = ['Piston', 'Rings', 'Valves'];
-export const CATEGORY_LABELS: Record<string, string> = {
-  All: 'Tất cả',
-  Piston: 'Piston xe tải',
-  Rings: 'Xéc măng (bạc piston)',
-  Valves: 'Xu páp xe tải',
-};
-export const categoryLabel = (category?: string) => (category ? CATEGORY_LABELS[category] ?? category : '');
+// Product categories come from the API (/api/categories, backend/model/products.ts).
+export const ALL_CATEGORIES = 'All';
+export const categoryLabel = (category?: string) => (category === ALL_CATEGORIES ? 'Tất cả' : category ?? '');
 
 // Public address of the website, e.g. https://dailocphat.vn (no trailing slash).
 // Set VITE_SITE_URL at build time; it is used for canonical links, social
@@ -59,4 +56,8 @@ export interface Item {
   description: string;
   image: string;
   category?: string;
+  // Gallery photos for the product page.
+  images?: string[];
+  // "Sản phẩm đặc biệt"
+  featured?: boolean;
 }

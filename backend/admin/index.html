@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Quản trị – Đại Lộc Phát</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+    <script src="/admin/admin.js" defer></script>
+</head>
+
+<body>
+    <!-- Login -->
+    <main id="login-view" class="login hidden">
+        <form id="login-form" class="card">
+            <h1>Đăng nhập quản trị</h1>
+            <label for="login-password">Mật khẩu</label>
+            <input type="password" id="login-password" autocomplete="current-password" required maxlength="200">
+            <button type="submit" class="btn btn-blue">Đăng nhập</button>
+            <p id="login-error" class="msg-error" role="alert"></p>
+        </form>
+    </main>
+
+    <!-- Dashboard (shown after login) -->
+    <div id="app-view" class="container hidden">
+        <header class="topbar">
+            <h1>Quản trị sản phẩm</h1>
+            <button type="button" id="logout" class="btn btn-gray">Đăng xuất</button>
+        </header>
+
+        <div id="error" class="banner-error" role="alert"></div>
+
+        <!-- Add Item Form -->
+        <section class="card">
+            <h2>Thêm sản phẩm</h2>
+            <form id="add-form" class="stack">
+                <div>
+                    <label for="add-name">Tên</label>
+                    <input type="text" id="add-name" required>
+                </div>
+                <div>
+                    <label for="add-description">Mô tả</label>
+                    <textarea id="add-description" rows="5" required></textarea>
+                </div>
+                <div>
+                    <label for="add-category">Danh mục</label>
+                    <select id="add-category">
+                        <option value="">Chọn danh mục</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="add-imageName">Tên hình (không bắt buộc)</label>
+                    <input type="text" id="add-imageName">
+                </div>
+                <div>
+                    <label for="add-imageFile">File hình (jpg, png, gif, webp – tối đa 5MB)</label>
+                    <input type="file" id="add-imageFile" accept="image/jpeg,image/png,image/gif,image/webp">
+                </div>
+                <div><button type="submit" class="btn btn-blue">Thêm sản phẩm</button></div>
+            </form>
+        </section>
+
+        <!-- Items Table -->
+        <section class="card">
+            <h2>Sản phẩm</h2>
+            <p id="loading">Đang tải...</p>
+            <div class="table-wrap">
+                <table id="items-table" class="hidden">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên</th>
+                            <th>Mô tả</th>
+                            <th>Danh mục</th>
+                            <th>Hình</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-body"></tbody>
+                </table>
+            </div>
+            <p id="no-items" class="hidden">Chưa có sản phẩm</p>
+        </section>
+
+        <!-- Contact Messages -->
+        <section class="card">
+            <h2>Tin nhắn liên hệ</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>SĐT</th>
+                            <th>Lời nhắn</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messages-body"></tbody>
+                </table>
+            </div>
+            <p id="no-messages" class="hidden">Chưa có tin nhắn</p>
+        </section>
+    </div>
+</body>
+
+</html>

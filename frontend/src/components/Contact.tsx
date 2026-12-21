@@ -100,7 +100,8 @@ const ContactComponent1: React.FC = () => {
                 <p className="mb-6 text-[1.2rem]">Liên hệ với chúng tôi qua thông tin dưới đây:</p>
                 <ul>
                     <ContactComponent1Item icon={MdEmail} text={CONTACT.email} href={`mailto:${CONTACT.email}`} />
-                    <ContactComponent1Item icon={FaPhoneAlt} text={`SĐT: ${CONTACT.phone} - ${CONTACT.phone2}`} href={CONTACT.phoneHref} />
+                    <ContactComponent1Item icon={FaPhoneAlt} text={`SĐT: ${CONTACT.phone} (Mr. Phong) - ${CONTACT.phone2} (Mr. Vũ)`} href={CONTACT.phoneHref} />
+                    <ContactComponent1Item icon={FaPhoneAlt} text={`Điện thoại bàn: ${CONTACT.phone3}`} href={CONTACT.phone3Href} />
                     <ContactComponent1Item icon={FaMapMarkerAlt} text={`Địa chỉ: ${CONTACT.address}`} href={CONTACT.mapsUrl} />
                 </ul>
             </div>

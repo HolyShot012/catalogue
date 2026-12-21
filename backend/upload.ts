@@ -8,7 +8,7 @@ import { ROOT } from './paths';
 // no matter which directory the server is started from.
 export const UPLOAD_DIR = path.join(ROOT, 'upload');
 
-const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif'];
+const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
 // Keep only safe characters so a name can never escape the upload folder.
 const sanitize = (name: string): string =>

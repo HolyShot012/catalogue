@@ -27,7 +27,7 @@ const FAQ: React.FC = () => {
             <main>
                 <Seo
                     title="Câu hỏi thường gặp về phụ tùng xe tải | Đại Lộc Phát"
-                    description="Giải đáp thắc mắc khi mua phụ tùng xe tải tại Đại Lộc Phát: cách đặt hàng, giao hàng, bảo hành piston, xéc măng, xu páp và bán sỉ."
+                    description="Giải đáp thắc mắc khi mua phụ tùng xe tải tại Đại Lộc Phát: cách đặt hàng, giao hàng, bảo hành xi lanh, piston, séc măng và bán sỉ."
                     jsonLd={{
                         '@context': 'https://schema.org',
                         '@type': 'FAQPage',
