@@ -6,12 +6,13 @@ import { STATIC_PAGES, productPath } from './src/seoPaths';
 const BACKEND = 'http://localhost:3000';
 
 // Reads every product from the API so the sitemap can list product pages.
+// The wait is long because a sleeping free-tier backend takes ~1 minute to wake.
 // Returns [] (with a warning) when the API can't be reached at build time.
 async function fetchProducts(apiBase: string): Promise<{ id: number; name: string }[]> {
   const items: { id: number; name: string }[] = [];
   try {
     for (let offset = 0; ; offset += 100) {
-      const res = await fetch(`${apiBase}/api/items?offset=${offset}&limit=100`, { signal: AbortSignal.timeout(5000) });
+      const res = await fetch(`${apiBase}/api/items?offset=${offset}&limit=100`, { signal: AbortSignal.timeout(90_000) });
       if (!res.ok) break;
       const body = (await res.json()) as { data: { id: number; name: string }[]; total: number };
       items.push(...body.data);
