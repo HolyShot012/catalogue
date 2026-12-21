@@ -4,9 +4,58 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Đại Lộc Phát - Phụ tùng ô tô, xe tải</title>
+    <meta name="theme-color" content="#1f2937" />
+
+    <!-- Home page defaults. Each page replaces these when it loads (src/components/Seo.tsx).
+         %SITE_URL% is filled in at build time from VITE_SITE_URL (vite.config.ts). -->
+    <title>Phụ tùng xe tải Đại Lộc Phát – Piston, xéc măng, xu páp | Bình Chánh, TP.HCM</title>
+    <meta name="description" content="Đại Lộc Phát – hơn 31 năm sản xuất và phân phối phụ tùng động cơ xe tải Trung Quốc, Nhật Bản, Hàn Quốc: piston, xéc măng, xu páp, xi lanh, ron bộ. Giá tận gốc, bảo hành đến 2 năm. 149 Bùi Thanh Khiết, Bình Chánh, TP.HCM. Gọi 0903 902 070." />
+    <meta name="robots" content="index, follow" />
+    <!--seo:canonical-->
+
+    <meta property="og:site_name" content="Đại Lộc Phát" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Phụ tùng xe tải Đại Lộc Phát – Piston, xéc măng, xu páp | Bình Chánh, TP.HCM" />
+    <meta property="og:description" content="Hơn 31 năm sản xuất và phân phối phụ tùng động cơ xe tải Trung Quốc, Nhật Bản, Hàn Quốc. Giá tận gốc, bảo hành đến 2 năm." />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Business details for Google (local results, map pack). Keep in sync with CONTACT in src/config.ts. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "AutoPartsStore",
+        "@id": "%SITE_URL%/#business",
+        "name": "Đại Lộc Phát",
+        "alternateName": ["Phụ Tùng Ô Tô Đại Lộc Phát", "Công Ty Sản Xuất Thương Mại Đại Lộc Phát"],
+        "description": "Sản xuất và phân phối phụ tùng động cơ xe tải Trung Quốc, Nhật Bản, Hàn Quốc: piston, xéc măng, xu páp, xi lanh, ron bộ.",
+        "url": "%SITE_URL%/",
+        "image": "%SITE_URL%/og-image.jpg",
+        "telephone": "+84903902070",
+        "email": "dailocphat1991@gmail.com",
+        "priceRange": "₫₫",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "149 Bùi Thanh Khiết",
+          "addressLocality": "Tân Túc, Bình Chánh",
+          "addressRegion": "TP. Hồ Chí Minh",
+          "addressCountry": "VN"
+        },
+        "areaServed": "VN",
+        "contactPoint": [
+          { "@type": "ContactPoint", "telephone": "+84903902070", "contactType": "sales", "availableLanguage": "vi" },
+          { "@type": "ContactPoint", "telephone": "+84918727816", "contactType": "sales", "availableLanguage": "vi" }
+        ],
+        "sameAs": ["https://facebook.com/phutungdailocphat", "https://zalo.me/0903902070"]
+      }
+    </script>
   </head>
   <body>
+    <noscript>Vui lòng bật JavaScript để xem website Phụ tùng xe tải Đại Lộc Phát. Liên hệ: 0903 902 070 – 149 Bùi Thanh Khiết, Bình Chánh, TP.HCM.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

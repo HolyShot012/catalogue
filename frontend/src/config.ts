@@ -35,7 +35,23 @@ export const NAV_LINKS = [
   { title: 'Liên hệ', to: '/lien-he' },
 ];
 
+// API category values. Labels are what visitors (and search engines) see.
 export const CATEGORIES = ['Piston', 'Rings', 'Valves'];
+export const CATEGORY_LABELS: Record<string, string> = {
+  All: 'Tất cả',
+  Piston: 'Piston xe tải',
+  Rings: 'Xéc măng (bạc piston)',
+  Valves: 'Xu páp xe tải',
+};
+export const categoryLabel = (category?: string) => (category ? CATEGORY_LABELS[category] ?? category : '');
+
+// Public address of the website, e.g. https://dailocphat.vn (no trailing slash).
+// Set VITE_SITE_URL at build time; it is used for canonical links, social
+// previews and the sitemap. Empty = links stay relative (fine for local dev).
+export const SITE_URL: string = (import.meta.env.VITE_SITE_URL ?? '').replace(/\/+$/, '');
+export const absoluteUrl = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE_URL}${path}`);
+
+export { slugify, productPath, idFromSlug } from './seoPaths';
 
 export interface Item {
   id: number;

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import Seo from "./Seo";
 
 const CSBH: React.FC = () => {
   // State to track which section is expanded
@@ -21,6 +22,10 @@ const CSBH: React.FC = () => {
 
   return (
     <main className="flex flex-col min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+      <Seo
+        title="Chính sách bảo hành phụ tùng xe tải | Đại Lộc Phát"
+        description="Chính sách bảo hành rõ ràng tại Đại Lộc Phát: nhiều phụ tùng xe tải được bảo hành đến 2 năm. Xem điều kiện, thời hạn và cách gửi bảo hành."
+      />
       <div className="max-w-4xl mx-auto w-full">
         {/* Header */}
         <header className="text-center mb-12">

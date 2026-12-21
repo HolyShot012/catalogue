@@ -34,7 +34,7 @@ for (let i = 1; i <= 100; i++) {
         name: `Item ${i}`,
         description: `Description for item ${i}`,
         category: i % 3 === 0 ? 'Piston' : i % 3 === 1 ? 'Rings' : 'Valves',
-        image: `temp.png`
+        image: `temp.webp`
     });
 }
 
@@ -91,7 +91,7 @@ const getItems = (params: QueryParams): ItemResponse => {
     };
 };
 
-const DEFAULT_IMAGE = 'temp.png';
+const DEFAULT_IMAGE = 'temp.webp';
 
 // Items store only the file name; strip any URL or /upload/ prefix a client sent back.
 const toFileName = (image: string): string => {

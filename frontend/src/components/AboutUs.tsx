@@ -1,6 +1,7 @@
 import React from 'react';
 import { FaCircleCheck } from 'react-icons/fa6';
-import picture from '../assets/temp.png'; // Adjust the path as necessary
+import picture from '../assets/temp.webp';
+import Seo from './Seo';
 
 
 const results = [
@@ -13,6 +14,10 @@ const AboutUS: React.FC = () => {
 
     return (
         <main>
+            <Seo
+                title="Giới thiệu Đại Lộc Phát – 31 năm sản xuất phụ tùng ô tô, xe tải"
+                description="Công Ty Sản Xuất Thương Mại Đại Lộc Phát: hơn 31 năm vừa sản xuất vừa phân phối phụ tùng ô tô, xe tải Trung Quốc, Nhật Bản, Hàn Quốc. Bán sỉ và lẻ phụ tùng xe tải tại Bình Chánh, TP.HCM."
+            />
             <AboutUsComponent1 />
             <AboutUsComponent2 />
             <AboutUsComponent3 />
@@ -40,12 +45,16 @@ const AboutUsComponent1: React.FC = () => {
                 <div className="flex justify-center items-center gap-4 sm:gap-8 flex-wrap">
                     <img
                         src={picture}
-                        alt="About Us Image 1 - Team or product showcase"
+                        alt="Xưởng sản xuất phụ tùng ô tô Đại Lộc Phát"
+                        loading="lazy"
+                        decoding="async"
                         className="w-[12rem] sm:w-[14rem] aspect-[3/4] object-cover rounded-md"
                     />
                     <img
                         src={picture}
-                        alt="About Us Image 2 - Team or product showcase"
+                        alt="Phụ tùng động cơ xe tải Đại Lộc Phát"
+                        loading="lazy"
+                        decoding="async"
                         className="w-[12rem] sm:w-[14rem] aspect-[3/4] object-cover rounded-md"
                     />
                 </div>
@@ -78,14 +87,14 @@ const AboutUsComponent2: React.FC = () => {
     return (
         <section className="min-h-screen h-full">
             <div className="relative w-full h-[40vh] md:h-[60vh] bg-black/50 bg-cover bg-center bg-blend-overlay" style={{ backgroundImage: `url(${picture})` }}>
-                <h1 className='absolute left-1/2 top-1/2 md:top-1/3 text-center transform -translate-x-1/2 -translate-y-1/2 text-white text-3xl sm:text-5xl   font-bold uppercase'>
-                    Thành tích</h1>
+                <p className='absolute left-1/2 top-1/2 md:top-1/3 text-center transform -translate-x-1/2 -translate-y-1/2 text-white text-3xl sm:text-5xl   font-bold uppercase'>
+                    Thành tích</p>
             </div>
             <div className='relative w-full h-[fit] '>
                 <div className=" md:absolute left-1/2 md:-translate-x-1/2 top-[-20vh] bg-white w-full max-w-9/10 mx-auto">
                     <div className="flex flex-col md:flex-row md:items-center  justify-center h-50vh  gap-8 p-4 sm:p-10">
                         <div className="md:max-w-[450px] w-full   h-full flex flex-col justify-between ">
-                            <h1 className="text-5xl font-bold">Thành tích</h1>
+                            <h2 className="text-5xl font-bold">Thành tích</h2>
                             <p className="py-5 text-[20px] leading-relaxed text-[#666666]">Phụ tùng xe của Đại Lộc Phát đã và đang khẳng định vị thế trên thị trường nhờ vào chất lượng vượt trội và độ tin cậy cao. Với hàng nghìn sản phẩm được cung cấp mỗi năm, chúng tôi tự hào là đơn vị cung cấp cho nhiều khách hàng ở khắp cả nước.</p>
                             
                         </div>
@@ -114,7 +123,7 @@ const AboutUsComponent3: React.FC = () => {
     return (
         <section className="flex flex-col md:flex-row gap-[40px]  justify-center p-4 md:p-10">
             <div className="w-full md:flex-1 h-[250px] md:h-[500px]">
-                <img src={picture} alt="About Us" className="w-full h-full object-cover" />
+                <img src={picture} alt="Định hướng phát triển của Đại Lộc Phát" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             </div>
             <div className="w-full md:flex-1 mt-4 md:mt-0">
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">Định hướng phát triển</h2>

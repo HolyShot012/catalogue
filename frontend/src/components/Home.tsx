@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import picture from "../assets/temp.png";
+import picture from "../assets/temp.webp";
+import Seo from "./Seo";
 import axios from "axios";
 import { FaStar } from "react-icons/fa";
-import { apiUrl, imageUrl, Item } from "../config";
+import { apiUrl, imageUrl, productPath, Item } from "../config";
 
 interface Review {
   customerName: string;
@@ -76,11 +77,18 @@ const Home: React.FC = () => {
 
   return (
     <main className="relative w-full left-0 top-0 flex flex-col min-h-screen bg-gray-100">
+      <Seo
+        title="Phụ tùng xe tải Đại Lộc Phát – Piston, xéc măng, xu páp | Bình Chánh, TP.HCM"
+        description="Đại Lộc Phát – hơn 31 năm sản xuất và phân phối phụ tùng động cơ xe tải Trung Quốc, Nhật Bản, Hàn Quốc: piston, xéc măng, xu páp, xi lanh, ron bộ. Giá tận gốc, bảo hành đến 2 năm. Gọi 0903 902 070."
+      />
       {/* Hero Section */}
       <section className="w-full bg-gradient-to-r h-screen from-gray-700 to-gray-900 text-white py-16 px-4 sm:px-6 lg:px-8">
         <div className="w-full flex justify-center items-center flex-col h-full">
-          <h1 className="uppercase text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Đại Lộc Phát
+          <h1 className="text-center font-bold mb-4">
+            <span className="block uppercase text-3xl sm:text-4xl md:text-5xl">Đại Lộc Phát</span>
+            <span className="block mt-4 text-lg sm:text-xl md:text-2xl font-medium text-gray-200">
+              Phụ tùng động cơ xe tải Trung Quốc, Nhật Bản, Hàn Quốc
+            </span>
           </h1>
           {/* <p className="text-center sm:text-lg md:text-xl max-w-2xl mx-auto">
             Giá tận gốc, Sản phẩm chất lượng, Sản xuất theo nhu cầu
@@ -96,9 +104,12 @@ const Home: React.FC = () => {
             <div className="lg:w-1/2">
               <img
                 src={picture}
-                alt="Company Introduction"
+                alt="Phụ tùng xe tải Đại Lộc Phát"
+                width={1200}
+                height={1385}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-64 sm:h-80 lg:h-96 object-cover rounded-lg shadow-md"
-                onError={(e) => (e.currentTarget.src = picture)}
               />
             </div>
             {/* Text */}
@@ -143,13 +154,15 @@ const Home: React.FC = () => {
               {products.map((item) => (
                 <Link
                   key={item.id}
-                  to={`/chi-tiet/${item.id}`}
+                  to={productPath(item)}
                   state={{ product: item }}
                   className="bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:scale-105 relative group block"
                 >
                   <img
                     src={imageUrl(item.image)}
                     alt={item.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-48 sm:h-56 object-cover bg-gray-200"
                     onError={(e) => (e.currentTarget.src = picture)}
                   />

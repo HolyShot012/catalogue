@@ -33,7 +33,7 @@ const Header: React.FC = () => {
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <Link to="/" className="flex items-center gap-2.5 no-underline text-white" onClick={closeMenu}>
             <FaHome size={24} />
-            <h1 className="text-xl sm:text-2xl m-0 text-white">{CONTACT.companyName}</h1>
+            <span className="text-xl sm:text-2xl m-0 text-white">{CONTACT.companyName}</span>
           </Link>
 
           {/* Desktop Nav */}

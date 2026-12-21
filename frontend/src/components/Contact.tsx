@@ -4,6 +4,7 @@ import { FaMapMarkerAlt, FaPhoneAlt } from 'react-icons/fa';
 import { MdEmail } from 'react-icons/md';
 import { gsap } from 'gsap';
 import { apiUrl, CONTACT } from '../config';
+import Seo from './Seo';
 
 const Contact: React.FC = () => {
     return (
@@ -92,6 +93,10 @@ const ContactComponent1: React.FC = () => {
         <section className="grid grid-cols-1 md:grid-cols-3 mb-8">
             <div className="p-8 bg-gradient-to-b from-gray-700 to-gray-900 text-white md:col-span-1">
                 <h1 className="text-3xl font-bold mb-6">Liên hệ chúng tôi</h1>
+                <Seo
+                    title="Liên hệ phụ tùng xe tải Đại Lộc Phát – 149 Bùi Thanh Khiết, Bình Chánh"
+                    description={`Liên hệ Đại Lộc Phát để báo giá phụ tùng xe tải: gọi ${CONTACT.phone} hoặc ${CONTACT.phone2}, Zalo, email ${CONTACT.email}. Địa chỉ: ${CONTACT.address}.`}
+                />
                 <p className="mb-6 text-[1.2rem]">Liên hệ với chúng tôi qua thông tin dưới đây:</p>
                 <ul>
                     <ContactComponent1Item icon={MdEmail} text={CONTACT.email} href={`mailto:${CONTACT.email}`} />
@@ -194,7 +199,7 @@ const ContactComponent1Item: React.FC<ContactComponent1ItemProps> = ({ icon: Ico
 const ContactComponent2: React.FC = () => {
     return (
         <section className="h-fit w-full p-5">
-            <h1 className="text-3xl font-bold mb-6 text-center">Địa điểm</h1>
+            <h2 className="text-3xl font-bold mb-6 text-center">Địa điểm</h2>
             <div className='h-[60vh]'>
                 <iframe
                     title={`Bản đồ ${CONTACT.companyName}`}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import picture from '../assets/temp.png'; // Adjust the path as necessary
+import picture from '../assets/temp.webp';
+import Seo from './Seo';
 import { IoAdd } from 'react-icons/io5';
 import { gsap } from 'gsap';
 const questionList = [
@@ -24,6 +25,19 @@ const FAQ: React.FC = () => {
     return (
         <>
             <main>
+                <Seo
+                    title="Câu hỏi thường gặp về phụ tùng xe tải | Đại Lộc Phát"
+                    description="Giải đáp thắc mắc khi mua phụ tùng xe tải tại Đại Lộc Phát: cách đặt hàng, giao hàng, bảo hành piston, xéc măng, xu páp và bán sỉ."
+                    jsonLd={{
+                        '@context': 'https://schema.org',
+                        '@type': 'FAQPage',
+                        mainEntity: questionList.map((item) => ({
+                            '@type': 'Question',
+                            name: item.question,
+                            acceptedAnswer: { '@type': 'Answer', text: item.answer },
+                        })),
+                    }}
+                />
                 <section className={`h-[47vh] w-full relative  bg-cover bg-center`} style={{ backgroundImage: `url(${picture})` }}>
                     <div className="absolute inset-0 bg-black opacity-20"></div>
                     <h1 className="absolute inset-0 flex items-center justify-center text-white text-4xl font-bold">
