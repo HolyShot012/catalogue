@@ -31,16 +31,15 @@ export const CONTACT = {
 
 export const NAV_LINKS = [
   { title: 'Trang chủ', to: '/' },
-  { title: 'Giới thiệu', to: '/gioi-thieu' },
   { title: 'Sản phẩm', to: '/san-pham' },
-  { title: 'Chính sách bảo hành', to: '/csbh' },
-  { title: 'Câu hỏi thường gặp', to: '/faq' },
+  { title: 'Giới thiệu', to: '/gioi-thieu' },
+  { title: 'Bảo hành', to: '/csbh' },
+  { title: 'Hỏi đáp', to: '/faq' },
   { title: 'Liên hệ', to: '/lien-he' },
 ];
 
-// Product categories come from the API (/api/categories, backend/model/products.ts).
-export const ALL_CATEGORIES = 'All';
-export const categoryLabel = (category?: string) => (category === ALL_CATEGORIES ? 'Tất cả' : category ?? '');
+// The catalogue page filtered to one category.
+export const categoryPath = (category: string) => `/san-pham?c=${encodeURIComponent(category)}`;
 
 // Public address of the website, e.g. https://dailocphat.vn (no trailing slash).
 // Set VITE_SITE_URL at build time; it is used for canonical links, social

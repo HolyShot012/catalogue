@@ -15,7 +15,6 @@ import CSBH from './components/CSBH';
 import FAQ from './components/FAQ';
 import Contact from './components/Contact';
 import ProductDetails from './components/ProductDetails';
-import FloatingContact from './components/FloatingContact';
 import Seo from './components/Seo';
 
 // Start each new page at the top instead of keeping the old scroll position.
@@ -28,10 +27,10 @@ const ScrollToTop: React.FC = () => {
 };
 
 const NotFound: React.FC = () => (
-  <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 p-10 bg-gray-100">
+  <main className="message-page">
     <Seo title="Không tìm thấy trang | Đại Lộc Phát" description="Trang bạn tìm không tồn tại." noindex />
-    <h1 className="text-3xl font-bold">Không tìm thấy trang</h1>
-    <Link to="/" className="text-blue-500 hover:underline">← Về trang chủ</Link>
+    <h1>Không tìm thấy trang</h1>
+    <Link to="/" className="link-more">← Về trang chủ</Link>
   </main>
 );
 
@@ -41,7 +40,6 @@ const App: React.FC = () => {
       <ScrollToTop />
       <div className="app">
         <Header />
-        <FloatingContact />
 
         <Routes>
           <Route path="/" element={<Home />} />

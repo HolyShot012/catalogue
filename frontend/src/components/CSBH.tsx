@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { CONTACT } from '../config';
+import React from "react";
+import { CONTACT } from "../config";
 import Seo from "./Seo";
+import { Accordion, Crumbs, ZaloLink } from "./ui";
 
 // Policy text comes from the company's documents ("Thông tin các sản phẩm",
 // "Giới thiệu công ty"). Only what those documents state is written here.
@@ -30,74 +30,42 @@ const POLICY_SECTIONS: { title: string; body: string[] }[] = [
   },
 ];
 
-const CSBH: React.FC = () => {
-  // Which sections are open, by index.
-  const [expanded, setExpanded] = useState<Record<number, boolean>>({ 0: true });
-  const toggleSection = (index: number) =>
-    setExpanded((prev) => ({ ...prev, [index]: !prev[index] }));
+const TERMS = [
+  ["Xi lanh inox SUS304", "2 năm", "Chống thủng lưng"],
+  ["Bộ hơi SLK", "6 tháng", "Bảo hành chính hãng"],
+  ["Mặt hàng khác", "Liên hệ", "Theo từng dòng sản phẩm"],
+];
 
-  return (
-    <main className="flex flex-col min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
-      <Seo
-        title="Chính sách bảo hành phụ tùng xe tải | Đại Lộc Phát"
-        description="Chính sách bảo hành rõ ràng tại Đại Lộc Phát: nhiều phụ tùng xe tải được bảo hành đến 2 năm. Xem điều kiện, thời hạn và cách gửi bảo hành."
-      />
-      <div className="max-w-4xl mx-auto w-full">
-        {/* Header */}
-        <header className="text-center mb-12">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Chính Sách Bảo Hành
-          </h1>
-          <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
-          Tại Đại Lộc Phát, chúng tôi xây dựng chính sách bảo hành rõ ràng và minh bạch để khách hàng yên tâm khi sử dụng sản phẩm.
-          </p>
-        </header>
-
-        {/* Policy Sections */}
-        <section className="space-y-6">
-          {POLICY_SECTIONS.map((section, index) => (
-            <div key={section.title} className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200">
-              <button
-                onClick={() => toggleSection(index)}
-                aria-expanded={!!expanded[index]}
-                className="w-full bg-gray-800 text-white text-left px-6 py-4 flex justify-between items-center hover:bg-gray-900 transition-colors"
-              >
-                <h2 className="text-lg sm:text-xl font-semibold">{section.title}</h2>
-                <span className="text-xl">{expanded[index] ? "−" : "+"}</span>
-              </button>
-              <div
-                className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                  expanded[index] ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"
-                }`}
-              >
-                <div className="p-6 space-y-4 text-gray-700 text-sm sm:text-base leading-relaxed">
-                  {section.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {/* Contact Section */}
-        <section className="mt-12 text-center">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-4">
-            Có câu hỏi?
-          </h2>
-          <p className="text-gray-700 text-sm sm:text-base mb-6">
-          Đừng ngần ngại liên hệ với chúng tôi, đội ngũ Đại Lộc Phát luôn sẵn sàng hỗ trợ bạn mọi lúc!
-          </p>
-          <Link
-            to="/lien-he"
-            className="inline-block bg-gray-800 text-white px-6 py-3 rounded-md hover:bg-gray-900 transition-colors"
-          >
-            Liên hệ hỗ trợ
-          </Link>
-        </section>
-      </div>
-    </main>
-  );
-};
+const CSBH: React.FC = () => (
+  <main className="wrap">
+    <Seo
+      title="Chính sách bảo hành phụ tùng xe tải | Đại Lộc Phát"
+      description="Chính sách bảo hành rõ ràng tại Đại Lộc Phát: nhiều phụ tùng xe tải được bảo hành đến 2 năm. Xem điều kiện, thời hạn và cách gửi bảo hành."
+    />
+    <div className="page-head">
+      <Crumbs current="Chính sách bảo hành" />
+      <h1>Chính sách bảo hành</h1>
+      <p>Rõ ràng, minh bạch, theo dõi bằng mã QR để khách hàng yên tâm khi sử dụng sản phẩm.</p>
+    </div>
+    <div className="grid terms">
+      {TERMS.map(([product, term, note]) => (
+        <div className="card term" key={product}><span className="eyebrow">{product}</span><b>{term}</b><span>{note}</span></div>
+      ))}
+    </div>
+    <div className="layout-side">
+      <Accordion sections={POLICY_SECTIONS} />
+      <aside className="card side-card">
+        <h2>Yêu cầu bảo hành</h2>
+        <ol>
+          <li>Chụp mã QR trên sản phẩm</li>
+          <li>Gửi ảnh qua Zalo {CONTACT.phone}</li>
+          <li>Chúng tôi kiểm tra và phản hồi</li>
+        </ol>
+        <ZaloLink className="btn btn-accent">Gửi qua Zalo</ZaloLink>
+        <a className="btn btn-outline" href={CONTACT.phone3Href}>Gọi số bàn {CONTACT.phone3}</a>
+      </aside>
+    </div>
+  </main>
+);
 
 export default CSBH;
