@@ -25,6 +25,23 @@ export interface Item {
     featured: boolean;
 }
 
+// What the admin page sees: hidden products too, and the stored path of each photo.
+export interface AdminItem extends Item {
+    published: boolean;
+    photos: { path: string; url: string }[];
+}
+
+export interface ItemInput {
+    name: string;
+    description: string;
+    // '' clears the category, undefined leaves it as it is.
+    category?: string;
+    published?: boolean;
+    featured?: boolean;
+    // Every photo's storage path in order, cover first. undefined leaves them as they are.
+    photos?: string[];
+}
+
 export interface ItemResponse {
     result: 'ok';
     data: Item[];
@@ -39,21 +56,23 @@ export const DEFAULT_IMAGE = '/upload/temp.webp';
 const SORTABLE = new Set(['id', 'name', 'created_at', 'updated_at']);
 
 const PRODUCT_COLUMNS =
-    'id, name, description, featured, categories(name), product_images(storage_path, position)';
+    'id, name, description, featured, published, categories(name), product_images(storage_path, position)';
 
 interface ProductRow {
     id: number;
     name: string;
     description: string;
     featured: boolean;
+    published: boolean;
     categories: { name: string } | null;
     product_images: { storage_path: string; position: number }[];
 }
 
+const photoPaths = (row: ProductRow): string[] =>
+    [...row.product_images].sort((a, b) => a.position - b.position).map((img) => img.storage_path);
+
 const toItem = (row: ProductRow): Item => {
-    const images = [...row.product_images]
-        .sort((a, b) => a.position - b.position)
-        .map((img) => publicImageUrl(img.storage_path));
+    const images = photoPaths(row).map(publicImageUrl);
     return {
         id: row.id,
         name: row.name,
@@ -64,6 +83,12 @@ const toItem = (row: ProductRow): Item => {
         featured: row.featured,
     };
 };
+
+const toAdminItem = (row: ProductRow): AdminItem => ({
+    ...toItem(row),
+    published: row.published,
+    photos: photoPaths(row).map((path) => ({ path, url: publicImageUrl(path) })),
+});
 
 // ---------------------------------------------------------------- categories
 export const listCategories = async (): Promise<string[]> => {
@@ -121,6 +146,61 @@ export const getItem = async (id: number): Promise<Item | null> => {
     return row ? toItem(row as unknown as ProductRow) : null;
 };
 
+// ---------------------------------------------------------------- admin
+// Every product, hidden ones included, in the website's order.
+export const getAllItems = async (): Promise<AdminItem[]> => {
+    const rows = check(
+        await db.from('products').select(PRODUCT_COLUMNS).order('featured', { ascending: false }).order('id'),
+        'list all products',
+    );
+    return (rows as unknown as ProductRow[]).map(toAdminItem);
+};
+
+export const getAdminItem = async (id: number): Promise<AdminItem | null> => {
+    const row = checkMaybe(await db.from('products').select(PRODUCT_COLUMNS).eq('id', id).maybeSingle(), 'get product');
+    return row ? toAdminItem(row as unknown as ProductRow) : null;
+};
+
+// Delete photo files that no product uses any more (one file may be shared).
+export const removeUnusedFiles = async (paths: string[]): Promise<void> => {
+    if (!paths.length) return;
+    const stillUsed = new Set(
+        check(await db.from('product_images').select('storage_path').in('storage_path', paths), 'check photos').map(
+            (r) => r.storage_path,
+        ),
+    );
+    const unused = paths.filter((p) => !stillUsed.has(p));
+    if (!unused.length) return;
+    const { error } = await storage.remove(unused);
+    if (error) console.error('Could not delete photo files:', error.message);
+};
+
+// Make the product's photos exactly this list, in this order.
+const setPhotos = async (productId: number, paths: string[]): Promise<void> => {
+    const current = check(
+        await db.from('product_images').select('storage_path').eq('product_id', productId),
+        'list photos',
+    ).map((r) => r.storage_path as string);
+    const removed = current.filter((p) => !paths.includes(p));
+    if (removed.length) {
+        run(
+            await db.from('product_images').delete().eq('product_id', productId).in('storage_path', removed),
+            'remove photos',
+        );
+    }
+    // One statement, so positions can swap without breaking the unique (product, position) rule.
+    if (paths.length) {
+        run(
+            await db.from('product_images').upsert(
+                paths.map((storage_path, position) => ({ product_id: productId, storage_path, position })),
+                { onConflict: 'product_id,storage_path' },
+            ),
+            'save photos',
+        );
+    }
+    await removeUnusedFiles(removed);
+};
+
 // A unique slug for the name: "piston-xe-tai", or "piston-xe-tai-2" when taken.
 const uniqueSlug = async (name: string, exceptId?: number): Promise<string> => {
     const base = slugify(name) || 'san-pham';
@@ -131,66 +211,55 @@ const uniqueSlug = async (name: string, exceptId?: number): Promise<string> => {
     for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
 };
 
-export const createItem = async (
-    name: string,
-    description: string,
-    category: string | undefined,
-    imagePath?: string,
-): Promise<Item> => {
+export const createItem = async (input: ItemInput): Promise<AdminItem> => {
     const row = check(
         await db
             .from('products')
             .insert({
-                name,
-                description,
-                category_id: await categoryIdByName(category),
-                slug: await uniqueSlug(name),
+                name: input.name,
+                description: input.description,
+                category_id: await categoryIdByName(input.category),
+                slug: await uniqueSlug(input.name),
+                published: input.published ?? true,
+                featured: input.featured ?? false,
             })
             .select('id')
             .single(),
         'create product',
     );
-    if (imagePath) {
-        run(await db.from('product_images').insert({ product_id: row.id, storage_path: imagePath, position: 0 }), 'add photo');
+    if (input.photos?.length) {
+        try {
+            await setPhotos(row.id, input.photos);
+        } catch (err) {
+            // Do not leave a half-made product behind; the admin can simply try again.
+            await db.from('products').delete().eq('id', row.id);
+            throw err;
+        }
     }
-    return (await getItem(row.id))!;
+    return (await getAdminItem(row.id))!;
 };
 
-export const updateItem = async (
-    id: number,
-    { name, description, category, imagePath }: { name: string; description: string; category?: string; imagePath?: string },
-): Promise<Item | null> => {
-    const changes: Record<string, unknown> = { name, description, slug: await uniqueSlug(name, id) };
-    if (category !== undefined) changes.category_id = await categoryIdByName(category || undefined);
+export const updateItem = async (id: number, input: ItemInput): Promise<AdminItem | null> => {
+    const changes: Record<string, unknown> = {
+        name: input.name,
+        description: input.description,
+        slug: await uniqueSlug(input.name, id),
+    };
+    if (input.category !== undefined) changes.category_id = await categoryIdByName(input.category);
+    if (input.published !== undefined) changes.published = input.published;
+    if (input.featured !== undefined) changes.featured = input.featured;
 
     const updated = check(await db.from('products').update(changes).eq('id', id).select('id'), 'update product');
     if (updated.length === 0) return null;
-
-    // A new photo becomes the cover; the others stay in the gallery.
-    if (imagePath) {
-        run(await db.rpc('add_cover_image', { p_product_id: id, p_storage_path: imagePath }), 'add cover photo');
-    }
-    return getItem(id);
+    if (input.photos) await setPhotos(id, input.photos);
+    return getAdminItem(id);
 };
 
 export const deleteItemById = async (id: number): Promise<boolean> => {
     const images = check(await db.from('product_images').select('storage_path').eq('product_id', id), 'list photos');
     const deleted = check(await db.from('products').delete().eq('id', id).select('id'), 'delete product');
     if (deleted.length === 0) return false;
-
-    // Remove photo files no other product uses (the database rows went with the product).
-    const paths = images.map((i) => i.storage_path);
-    if (paths.length) {
-        const stillUsed = new Set(
-            check(await db.from('product_images').select('storage_path').in('storage_path', paths), 'check photos').map(
-                (r) => r.storage_path,
-            ),
-        );
-        const unused = paths.filter((p) => !stillUsed.has(p));
-        if (unused.length) {
-            const { error } = await storage.remove(unused);
-            if (error) console.error('Could not delete photo files:', error.message);
-        }
-    }
+    // The database rows went with the product; now the files.
+    await removeUnusedFiles(images.map((i) => i.storage_path));
     return true;
 };

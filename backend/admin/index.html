@@ -6,108 +6,163 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Quản trị – Đại Lộc Phát</title>
+    <link rel="icon" href="/admin/logo.png">
     <link rel="stylesheet" href="/admin/admin.css">
     <script src="/admin/admin.js" defer></script>
 </head>
 
 <body>
     <!-- Login -->
-    <main id="login-view" class="login hidden">
-        <form id="login-form" class="card">
-            <h1>Đăng nhập quản trị</h1>
-            <label for="login-username">Tên đăng nhập</label>
-            <input type="text" id="login-username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="50">
-            <label for="login-password" class="mt">Mật khẩu</label>
-            <input type="password" id="login-password" autocomplete="current-password" required maxlength="200">
-            <button type="submit" class="btn btn-blue">Đăng nhập</button>
-            <p id="login-error" class="msg-error" role="alert"></p>
-        </form>
+    <main class="login-page" id="login-view" hidden>
+        <div class="login-photo"></div>
+        <div class="login-side">
+            <form class="login-form" id="login-form">
+                <img src="/admin/logo.png" alt="Logo Đại Lộc Phát">
+                <h1>Đăng nhập quản trị</h1>
+                <div class="field">
+                    <label for="login-username">Tên đăng nhập</label>
+                    <input type="text" id="login-username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="50">
+                </div>
+                <div class="field">
+                    <label for="login-password">Mật khẩu</label>
+                    <input type="password" id="login-password" autocomplete="current-password" required maxlength="200">
+                </div>
+                <p class="form-error" id="login-error" role="alert"></p>
+                <button class="btn btn-dark" type="submit">Đăng nhập</button>
+                <a class="link-more" data-site-link href="#" hidden>← Về trang web</a>
+            </form>
+        </div>
     </main>
 
     <!-- Dashboard (shown after login) -->
-    <div id="app-view" class="container hidden">
-        <header class="topbar">
-            <h1>Quản trị sản phẩm</h1>
-            <div class="user">
-                <span id="who"></span>
-                <button type="button" id="logout" class="btn btn-gray">Đăng xuất</button>
+    <div class="adm-shell" id="app-view" hidden>
+        <aside class="adm-side">
+            <a class="adm-brand" href="#san-pham"><img src="/admin/logo.png" alt=""><span><b>Đại Lộc Phát</b><small id="who">Quản trị</small></span></a>
+            <nav class="adm-nav" aria-label="Quản trị">
+                <a href="#san-pham" data-page="products">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>
+                    Sản phẩm
+                </a>
+                <a href="#tin-nhan" data-page="messages">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/></svg>
+                    Tin nhắn<span class="adm-count" id="unread" hidden></span>
+                </a>
+                <button class="only-small" type="button" data-logout>Đăng xuất</button>
+            </nav>
+            <div class="adm-side-foot adm-nav">
+                <a data-site-link href="#" target="_blank" rel="noopener" hidden>Xem trang web</a>
+                <button type="button" data-logout>Đăng xuất</button>
             </div>
-        </header>
+        </aside>
 
-        <div id="error" class="banner-error" role="alert"></div>
+        <!-- Products -->
+        <main class="adm-main" id="page-products">
+            <div class="adm-head">
+                <div>
+                    <h1>Sản phẩm</h1>
+                    <p id="summary" aria-live="polite">Đang tải...</p>
+                </div>
+                <button class="btn btn-accent" type="button" id="add">Thêm sản phẩm</button>
+            </div>
+            <div class="adm-tools">
+                <label class="search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5A53" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="q" type="search" aria-label="Tìm sản phẩm" placeholder="Tìm theo tên sản phẩm">
+                </label>
+                <select id="cat" aria-label="Lọc theo danh mục">
+                    <option value="">Tất cả danh mục</option>
+                </select>
+                <select id="state" aria-label="Lọc theo trạng thái">
+                    <option value="">Mọi trạng thái</option>
+                    <option value="on">Đang hiện</option>
+                    <option value="off">Đang ẩn</option>
+                    <option value="nophoto">Chưa có ảnh</option>
+                </select>
+            </div>
+            <div class="card">
+                <table class="adm-table" id="table" hidden>
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th>Ảnh</th>
+                            <th>Trạng thái</th>
+                            <th aria-label="Hành động"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+                <p class="empty" id="empty">Đang tải...</p>
+            </div>
+        </main>
 
-        <!-- Add Item Form -->
-        <section class="card">
-            <h2>Thêm sản phẩm</h2>
-            <form id="add-form" class="stack">
+        <!-- Contact messages -->
+        <main class="adm-main" id="page-messages" hidden>
+            <div class="adm-head">
                 <div>
-                    <label for="add-name">Tên</label>
-                    <input type="text" id="add-name" required>
+                    <h1>Tin nhắn</h1>
+                    <p id="msg-summary" aria-live="polite">Đang tải...</p>
                 </div>
-                <div>
-                    <label for="add-description">Mô tả</label>
-                    <textarea id="add-description" rows="5" required></textarea>
+            </div>
+            <div class="card inbox" id="inbox">
+                <div class="inbox-list" id="msg-list"></div>
+                <section class="inbox-view" id="msg-view" aria-label="Nội dung tin nhắn" tabindex="-1"></section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add / edit a product -->
+    <dialog class="drawer" id="editor" aria-labelledby="editor-title">
+        <form id="editor-form">
+            <div class="drawer-head">
+                <h2 id="editor-title"></h2>
+                <button class="icon-btn" type="button" id="e-close" aria-label="Đóng">×</button>
+            </div>
+            <div class="drawer-body">
+                <div class="field">
+                    <label for="e-name">Tên sản phẩm *</label>
+                    <input type="text" id="e-name" required maxlength="200">
                 </div>
-                <div>
-                    <label for="add-category">Danh mục</label>
-                    <select id="add-category">
+                <div class="field">
+                    <label for="e-cat">Danh mục</label>
+                    <select id="e-cat">
                         <option value="">Chọn danh mục</option>
                     </select>
                 </div>
-                <div>
-                    <label for="add-imageName">Tên hình (không bắt buộc)</label>
-                    <input type="text" id="add-imageName">
+                <div class="field">
+                    <label for="e-desc">Mô tả *</label>
+                    <textarea id="e-desc" rows="7" required maxlength="10000"></textarea>
                 </div>
-                <div>
-                    <label for="add-imageFile">File hình (jpg, png, gif, webp – tối đa 5MB)</label>
-                    <input type="file" id="add-imageFile" accept="image/jpeg,image/png,image/gif,image/webp">
+                <div class="field">
+                    <label for="e-files">Ảnh sản phẩm</label>
+                    <div class="photos" id="photos">
+                        <label class="photo-add" id="photo-add">Thêm ảnh<input id="e-files" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp"></label>
+                    </div>
+                    <p class="hint">JPG, PNG, GIF hoặc WebP, tối đa 5MB mỗi ảnh. Ảnh bìa hiện ở danh sách sản phẩm.</p>
                 </div>
-                <div><button type="submit" class="btn btn-blue">Thêm sản phẩm</button></div>
-            </form>
-        </section>
-
-        <!-- Items Table -->
-        <section class="card">
-            <h2>Sản phẩm</h2>
-            <p id="loading">Đang tải...</p>
-            <div class="table-wrap">
-                <table id="items-table" class="hidden">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Tên</th>
-                            <th>Mô tả</th>
-                            <th>Danh mục</th>
-                            <th>Hình</th>
-                            <th>Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody id="items-body"></tbody>
-                </table>
+                <label class="switch"><input type="checkbox" id="e-on"><span><b>Hiện trên trang web</b><small>Bỏ chọn để tạm ẩn mà không cần xóa.</small></span></label>
+                <label class="switch"><input type="checkbox" id="e-featured"><span><b>Sản phẩm đặc biệt</b><small>Gắn nhãn nổi bật và xếp lên đầu danh sách.</small></span></label>
             </div>
-            <p id="no-items" class="hidden">Chưa có sản phẩm</p>
-        </section>
-
-        <!-- Contact Messages -->
-        <section class="card">
-            <h2>Tin nhắn liên hệ</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Thời gian</th>
-                            <th>Họ tên</th>
-                            <th>Email</th>
-                            <th>SĐT</th>
-                            <th>Lời nhắn</th>
-                        </tr>
-                    </thead>
-                    <tbody id="messages-body"></tbody>
-                </table>
+            <p class="form-error drawer-error" id="editor-error" role="alert"></p>
+            <div class="drawer-foot">
+                <button class="btn btn-danger-text" type="button" id="e-delete">Xóa</button>
+                <button class="btn btn-plain" type="button" id="e-cancel">Hủy</button>
+                <button class="btn btn-dark" type="submit" id="e-save"></button>
             </div>
-            <p id="no-messages" class="hidden">Chưa có tin nhắn</p>
-        </section>
-    </div>
+        </form>
+    </dialog>
+
+    <!-- Yes / no questions -->
+    <dialog class="confirm" id="confirm" aria-labelledby="confirm-title">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div>
+            <button class="btn btn-plain" type="button" id="confirm-no"></button>
+            <button class="btn btn-danger" type="button" id="confirm-yes"></button>
+        </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
 </body>
 
 </html>

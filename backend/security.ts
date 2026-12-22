@@ -181,7 +181,8 @@ export const logout: RequestHandler = async (req, res) => {
 
 export const me: RequestHandler = async (req, res) => {
     const admin = await currentAdmin(req);
-    res.json({ result: 'ok', loggedIn: Boolean(admin), displayName: admin?.displayName });
+    // siteUrl: where the admin page's "Xem trang web" link goes.
+    res.json({ result: 'ok', loggedIn: Boolean(admin), displayName: admin?.displayName, siteUrl: ALLOWED_ORIGINS[0] });
 };
 
 // ---------------------------------------------------------------------------

@@ -19,14 +19,18 @@ const sanitize = (name: string): string =>
     path.parse(path.basename(name)).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80) || 'anh';
 
 const fileFilter = (_req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
-    cb(null, extensionOf(file.originalname) in ALLOWED);
+    if (extensionOf(file.originalname) in ALLOWED) cb(null, true);
+    else cb(new Error('Chỉ nhận ảnh JPG, PNG, GIF hoặc WebP.'));
 };
+
+// New photos in one save. They sit in memory together, so keep this small.
+export const MAX_NEW_PHOTOS = 10;
 
 // Files are kept in memory only long enough to check and send them to Supabase Storage.
 const upload = multer({
     storage: multer.memoryStorage(),
     fileFilter,
-    limits: { fileSize: 5 * 1024 * 1024, fields: 10, files: 1 },
+    limits: { fileSize: 5 * 1024 * 1024, fields: 10, files: MAX_NEW_PHOTOS },
 });
 
 // The extension can lie: check the file's first bytes.
@@ -36,9 +40,9 @@ export const isRealImage = (file: Express.Multer.File): boolean => {
 };
 
 // Upload a checked image to the bucket; returns its path, e.g. uploads/piston-ab12cd34.webp.
-export const saveImage = async (file: Express.Multer.File, requestedName?: string): Promise<string> => {
+export const saveImage = async (file: Express.Multer.File): Promise<string> => {
     const ext = extensionOf(file.originalname);
-    const base = sanitize(requestedName?.trim() || file.originalname);
+    const base = sanitize(file.originalname);
     const storagePath = `uploads/${base}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
     const { error } = await storage.upload(storagePath, file.buffer, {
         contentType: ALLOWED[ext].mime,
