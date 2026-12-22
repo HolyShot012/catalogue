@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Đăng nhập quản trị – Mockup Đại Lộc Phát</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+<main class="login-page">
+  <div class="login-photo"></div>
+  <div class="login-side">
+    <!-- Mockup: any input opens the product page, nothing is sent. -->
+    <form class="login-form" id="login-form">
+      <img src="../frontend/public/logo.png" alt="Logo Đại Lộc Phát">
+      <h1>Đăng nhập quản trị</h1>
+      <div class="field"><label for="user">Tên đăng nhập</label><input id="user" required maxlength="50" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label for="pass">Mật khẩu</label><input id="pass" type="password" required maxlength="200" autocomplete="off"></div>
+      <button class="btn btn-lg btn-dark" type="submit">Đăng nhập</button>
+      <p class="hint">Bản mẫu: nhập gì cũng vào được.</p>
+      <a class="link-more" href="index.html">← Về trang web</a>
+    </form>
+  </div>
+</main>
+<script>
+document.getElementById('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  location.href = 'admin.html';
+});
+</script>
+</body>
+</html>
