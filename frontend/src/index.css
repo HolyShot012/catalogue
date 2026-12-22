@@ -310,9 +310,9 @@ p { margin: 0; }
 .pre { white-space: pre-line; }
 .pd-photo { background: #fff; }
 .pd > * { min-width: 0; }
-.qr-card { display: flex; gap: 20px; align-items: flex-start; }
-.qr-card svg { flex: none; }
-.qr-card p { color: var(--ink-2); margin-bottom: 12px; }
+.warranty-card { display: flex; gap: 20px; align-items: flex-start; }
+.warranty-card svg { flex: none; }
+.warranty-card p { color: var(--ink-2); margin-bottom: 12px; }
 .related { padding: 24px 0 72px; }
 .related h2 { font-size: 26px; }
 .about-intro h1 { font-size: 44px; font-weight: 800; line-height: 1.1; margin-top: 10px; }

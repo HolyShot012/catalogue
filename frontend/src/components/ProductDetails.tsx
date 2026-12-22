@@ -149,9 +149,9 @@ const ProductPage: React.FC<{ id: string }> = ({ id }) => {
             </div>
           )}
           {hasQr && (
-            <div className="card info-card qr-card">
+            <div className="card info-card warranty-card">
               <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#16181B" strokeWidth="1.5" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v7M14 20h3" />
+                <path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" />
               </svg>
               <div>
                 <h2>Bảo hành bằng mã QR</h2>
